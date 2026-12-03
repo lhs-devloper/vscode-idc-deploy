@@ -1,0 +1,25 @@
+.vscode/**
+src/**
+**/*.ts
+**/*.map
+tsconfig.json
+esbuild.js
+.gitignore
+.git/**
+# 확장과 무관한 사이드 프로젝트/문서/산출물 제외
+patchnotes/**
+docs/**
+deploy/**
+*.vsix
+# 확장에 포함할 필요 없는 파일
+.claude/**
+project.md
+IMG_5543.jpg
+**/*.jpg
+!media/**/*.jpg
+# node_modules는 ssh2/basic-ftp(external) 배포를 위해 포함한다.
+# 불필요한 개발 의존성만 제외
+node_modules/typescript/**
+node_modules/esbuild/**
+node_modules/@vscode/vsce/**
+node_modules/@types/**

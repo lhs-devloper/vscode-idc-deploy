@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IDC Deploy — 화면 구성</title>
+<style>
+  :root{
+    --page:#0f141b; --page-ink:#e7edf5; --page-muted:#9aa7b8; --page-line:#2a3444; --accent:#6f9bff;
+    /* VSCode dark-ish */
+    --vs-activity:#2b2f36; --vs-side:#20242b; --vs-side2:#171b21; --vs-editor:#1b1f26;
+    --vs-tabbar:#171b21; --vs-status:#2f5fe0; --vs-ink:#cdd3dc; --vs-dim:#8b95a3; --vs-line:#2c333d;
+    --vs-accent:#5aa2ff; --vs-green:#5bc98d; --vs-badge:#3a4658;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--page-ink);font-family:var(--sans);line-height:1.6}
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 24px 100px}
+  .kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(28px,5vw,40px);margin:10px 0 8px;letter-spacing:-.02em;font-weight:800}
+  .lead{color:var(--page-muted);margin:0 0 8px;max-width:64ch}
+  h2{font-size:18px;margin:44px 0 6px;font-weight:700;display:flex;gap:10px;align-items:center}
+  h2 .tag{font-family:var(--mono);font-size:12px;color:var(--accent);background:rgba(111,155,255,.14);border-radius:6px;padding:2px 8px}
+  .cap{color:var(--page-muted);font-size:13px;margin:0 0 14px}
+
+  /* ---- window frame ---- */
+  .win{border:1px solid var(--page-line);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4);background:var(--vs-editor)}
+  .titlebar{height:34px;background:var(--vs-side2);display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--vs-line)}
+  .dots{display:flex;gap:7px}
+  .dots i{width:11px;height:11px;border-radius:50%}
+  .dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+  .titlebar .title{color:var(--vs-dim);font-size:12px;margin:0 auto;font-family:var(--sans)}
+
+  .body{display:grid;grid-template-columns:48px 264px 1fr;min-height:520px}
+  /* activity bar */
+  .activity{background:var(--vs-activity);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:16px}
+  .act{width:26px;height:26px;display:grid;place-items:center;color:#7e8794;font-size:18px;position:relative;cursor:default}
+  .act.on{color:#fff}
+  .act.on::before{content:"";position:absolute;left:-11px;top:-3px;bottom:-3px;width:2px;background:#fff;border-radius:2px}
+  .act .cnt{position:absolute;right:-6px;top:-4px;background:var(--vs-accent);color:#0a1220;font-size:9px;font-weight:800;border-radius:8px;padding:0 4px}
+  /* side bar */
+  .side{background:var(--vs-side);border-right:1px solid var(--vs-line);display:flex;flex-direction:column;min-width:0}
+  .side .head{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--vs-dim);padding:12px 14px 6px}
+  .view{border-top:1px solid var(--vs-line)}
+  .view .vhead{display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--vs-dim);font-weight:700}
+  .view .vhead .toolbar{margin-left:auto;display:flex;gap:9px;color:#9aa4b2;font-size:13px}
+  .view .vhead .chev{font-size:10px}
+  .tree{padding:2px 0 8px}
+  .row{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 14px;font-size:13px;color:var(--vs-ink);position:relative}
+  .row .tw{color:var(--vs-dim);width:10px;font-size:10px}
+  .row .ic{width:16px;text-align:center;font-size:13px}
+  .row.dir .ic{color:#c8a35a}
+  .row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .sz{margin-left:auto;color:var(--vs-dim);font-size:11px;font-family:var(--mono)}
+  .row.sel{background:rgba(90,162,255,.16)}
+  .row.remote .nm{color:var(--vs-accent)}
+  .row .badge{font-size:10px}
+  .row .inline{margin-left:auto;display:flex;align-items:center;gap:2px}
+  .row .inline .ib{width:22px;height:22px;display:grid;place-items:center;border-radius:5px;color:#9aa4b2;cursor:default}
+  .row .inline .ib:hover{background:rgba(255,255,255,.10);color:#e3e9f1}
+  .row .inline .ib.del:hover{color:#ff9d9d}
+  .row .inline svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .indent{padding-left:30px}
+  .indent2{padding-left:46px}
+  /* help panel */
+  .help{border-top:1px solid var(--vs-line);padding:10px 12px}
+  .help .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .help .b{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--vs-ink);background:#262c35;border:1px solid var(--vs-line);border-radius:6px;padding:6px 8px}
+
+  /* editor */
+  .editor{display:flex;flex-direction:column;min-width:0}
+  .tabs{display:flex;background:var(--vs-tabbar);border-bottom:1px solid var(--vs-line);height:36px}
+  .tab{display:flex;align-items:center;gap:7px;padding:0 14px;font-size:12.5px;color:var(--vs-dim);border-right:1px solid var(--vs-line)}
+  .tab.on{background:var(--vs-editor);color:var(--vs-ink)}
+  .tab .cl{color:var(--vs-accent);font-size:12px}
+  .tab .x{margin-left:6px;color:var(--vs-dim);font-size:12px}
+  .content{flex:1;display:flex;min-height:0}
+  .gutter{padding:12px 8px;color:#5b6472;font-family:var(--mono);font-size:12.5px;text-align:right;user-select:none;background:var(--vs-editor)}
+  .code{flex:1;padding:12px 14px;font-family:var(--mono);font-size:12.5px;line-height:1.75;overflow:auto;color:#c8d0da;white-space:pre}
+  .k{color:#c586c0}.s{color:#ce9178}.f{color:#dcdcaa}.c{color:#6a9955}.v{color:#9cdcfe}.t{color:#4ec9b0}
+  .ro{margin-left:auto;background:#33405a;color:#bcd0f0;font-size:10.5px;padding:2px 8px;border-radius:10px;align-self:center;margin-right:10px}
+
+  /* status bar */
+  .status{height:24px;background:var(--vs-status);color:#eaf1ff;display:flex;align-items:center;gap:0;font-size:11.5px}
+  .status .l,.status .r{display:flex;align-items:center;gap:14px;padding:0 12px}
+  .status .r{margin-left:auto}
+  .status .seg{display:flex;align-items:center;gap:5px}
+
+  /* context menu overlay */
+  .ctx{position:absolute;background:#2a2f38;border:1px solid #3a4250;border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,.5);padding:5px;min-width:210px;font-size:12.5px}
+  .ctx .mi{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:5px;color:var(--vs-ink)}
+  .ctx .mi:hover,.ctx .mi.hot{background:rgba(90,162,255,.18)}
+  .ctx .mi .ic{width:16px;text-align:center;color:#9aa4b2}
+  .ctx .sep{height:1px;background:#3a4250;margin:5px 6px}
+  .ctx .danger{color:#ff8a8a}
+  .stage{position:relative}
+
+  .frame-cap{color:var(--page-muted);font-size:12px;margin-top:8px;font-family:var(--mono)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:900px){.two{grid-template-columns:1fr}}
+  /* diff */
+  .diff{display:grid;grid-template-columns:1fr 1fr;min-height:220px}
+  .diff .pane{min-width:0}
+  .diff .ph{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px;border-bottom:1px solid var(--vs-line);background:var(--vs-tabbar);color:var(--vs-dim)}
+  .diff .local .ph b{color:var(--vs-green)}.diff .remote .ph b{color:var(--vs-accent)}
+  .diff .remote{border-left:1px solid var(--vs-line)}
+  .dcode{font-family:var(--mono);font-size:12px;line-height:1.7;padding:8px 12px;white-space:pre;color:#c8d0da}
+  .add{background:rgba(91,201,141,.16);display:block}
+  .del{background:rgba(255,107,107,.16);display:block}
+  /* dialog */
+  .dlg{border:1px solid var(--vs-line);border-radius:10px;background:#20252d;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+  .dlg .warnrow{display:flex;gap:10px;align-items:flex-start}
+  .dlg .wi{font-size:20px}
+  .dlg h4{margin:0 0 6px;font-size:14px}
+  .dlg p{margin:0;color:var(--page-muted);font-size:12.5px}
+  .dlg .path{font-family:var(--mono);font-size:12px;color:var(--vs-accent);margin:8px 0}
+  .dlg .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .dlg .btn{font-size:12.5px;padding:6px 14px;border-radius:6px;border:1px solid var(--vs-line);background:#2b323c;color:var(--vs-ink)}
+  .dlg .btn.pri{background:var(--vs-status);border-color:var(--vs-status);color:#fff}
+  /* output */
+  .outp{border:1px solid var(--vs-line);border-radius:10px;overflow:hidden;background:var(--vs-editor)}
+  .outp .oh{padding:6px 12px;background:var(--vs-tabbar);border-bottom:1px solid var(--vs-line);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--vs-dim)}
+  .outp pre{margin:0;padding:10px 14px;font-family:var(--mono);font-size:11.5px;line-height:1.7;color:#b9c2ce;white-space:pre-wrap}
+  .ok{color:#5bc98d}.warnc{color:#e0b054}.dim{color:#7e8794}
+  .foot{margin-top:52px;padding-top:20px;border-top:1px solid var(--page-line);color:var(--page-muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kick">사내 VSCode 확장 · 화면 구성</div>
+  <h1>IDC Deploy — 이렇게 보입니다</h1>
+  <p class="lead">실제 VSCode에서 확장이 어떻게 배치되는지 재현한 화면입니다. (아이콘·색은 근사치)</p>
+
+  <h2><span class="tag">1</span>전체 화면 · 사이드탭 · 미리보기</h2>
+  <p class="cap">왼쪽부터 액티비티 바 → IDC 사이드탭(원격 트리 + 사용법 패널) → 에디터(읽기전용 미리보기) → 상태바.</p>
+  <div class="win stage">
+    <div class="titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="title">프로젝트 — index.php (미리보기) — IDC Deploy</div></div>
+    <div class="body">
+      <!-- activity bar -->
+      <div class="activity">
+        <div class="act">🗎</div>
+        <div class="act">🔍</div>
+        <div class="act">⑂</div>
+        <div class="act">▷</div>
+        <div class="act on">🖥<span class="cnt">IDC</span></div>
+        <div class="act">🧩</div>
+      </div>
+      <!-- side bar -->
+      <div class="side">
+        <div class="head">IDC</div>
+        <div class="view">
+          <div class="vhead"><span class="chev">▾</span> 원격 폴더 구조
+            <span class="toolbar" title="툴바">＋📄 ＋📁 ⟳ ▤ ⟳ ⬍ ⬇ 🖥</span>
+          </div>
+          <div class="tree">
+            <div class="row dir"><span class="tw">▾</span><span class="ic">📁</span><span class="nm">/var/www/html</span></div>
+            <div class="row dir indent"><span class="tw">▸</span><span class="ic">📁</span><span class="nm">css</span></div>
+            <div class="row dir indent"><span class="tw">▾</span><span class="ic">📁</span><span class="nm">inc</span></div>
+            <div class="row indent2"><span class="tw"></span><span class="ic">📄</span><span class="nm">db.php</span><span class="sz">1.2 KB</span></div>
+            <div class="row indent2 sel remote"><span class="tw"></span><span class="ic">📄</span><span class="nm">header.php</span><span class="inline"><span class="ib" title="로컬로 다운로드"><svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg></span><span class="ib" title="경로 복사"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M6 15V6a2 2 0 0 1 2-2h8"/></svg></span><span class="ib del" title="원격에서 삭제"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4L18.5 7"/></svg></span></span></div>
+            <div class="row remote"><span class="tw"></span><span class="ic">📄</span><span class="nm">index.php</span><span class="sz">3.4 KB</span></div>
+            <div class="row dir"><span class="tw">▸</span><span class="ic">📁</span><span class="nm">uploads</span></div>
+          </div>
+        </div>
+        <div class="view help">
+          <div class="vhead"><span class="chev">▾</span> 사용법 · 바로가기</div>
+          <div class="grid">
+            <div class="b">📄 설정 파일</div><div class="b">🖥 서버 선택</div>
+            <div class="b">⬇ 서버 전체</div><div class="b">↻ 재접속</div>
+            <div class="b">❓ 전체 사용법</div><div class="b">▤ 활동 로그</div>
+          </div>
+        </div>
+      </div>
+      <!-- editor -->
+      <div class="editor">
+        <div class="tabs">
+          <div class="tab on">☁ <span class="cl">index.php</span> <span class="x">✕</span></div>
+          <div class="tab">db.php <span class="x">✕</span></div>
+          <span class="ro">읽기전용 · 원격 미리보기</span>
+        </div>
+        <div class="content">
+          <div class="gutter">1
+2
+3
+4
+5
+6
+7</div>
+          <div class="code"><span class="k">&lt;?php</span>
+<span class="v">$title</span> = <span class="s">"IDC 운영"</span>;
+<span class="k">include</span> <span class="s">"inc/header.php"</span>;
+<span class="c">// 미리보기: 로컬에 저장되지 않음</span>
+<span class="k">echo</span> <span class="f">render</span>(<span class="v">$title</span>);
+<span class="k">?&gt;</span>
+</div>
+        </div>
+        <div class="status">
+          <div class="l">
+            <span class="seg">🖥 IDC: IDC-A ●</span>
+            <span class="seg">⑂ main</span>
+          </div>
+          <div class="r">
+            <span class="seg">☁ IDC 원격 · 읽기전용</span>
+            <span class="seg">UTF-8</span>
+            <span class="seg">PHP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- context menu overlay -->
+    <div class="ctx" style="left:150px;top:250px">
+      <div class="mi"><span class="ic">👁</span>미리보기 (읽기전용)</div>
+      <div class="mi hot"><span class="ic">⬇</span>로컬로 다운로드 (편집)</div>
+      <div class="mi"><span class="ic">📋</span>경로 복사</div>
+      <div class="sep"></div>
+      <div class="mi"><span class="ic">＋📁</span>원격 폴더 생성</div>
+      <div class="mi"><span class="ic">＋📄</span>원격 파일 생성</div>
+      <div class="sep"></div>
+      <div class="mi danger"><span class="ic">🗑</span>원격에서 삭제</div>
+    </div>
+  </div>
+  <p class="frame-cap">① 사이드탭 트리(파랑=원격 파일, hover 시 ⬇/📋/🗑 인라인) · ② 사용법 패널 · ③ ☁ 미리보기 탭 · ④ 상태바 "저장 시 업로드/읽기전용" · ⑤ 우클릭 메뉴(생성·삭제 포함)</p>
+
+  <h2><span class="tag">2</span>로컬 ↔ 원격 비교 (diff)</h2>
+  <p class="cap">"IDC: 현재 파일 원격과 비교" — 왼쪽=로컬(편집본), 오른쪽=현재 원격. 다른 줄이 하이라이트됩니다.</p>
+  <div class="win">
+    <div class="titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="title">header.php — 로컬 ↔ 원격(IDC-A)</div></div>
+    <div class="diff">
+      <div class="pane local">
+        <div class="ph"><b>로컬</b> · header.php (편집 가능)</div>
+        <div class="dcode"><span>&lt;?php $nav = ["home","docs"]; ?&gt;</span>
+<span class="del">&lt;h1&gt;IDC 운영 콘솔&lt;/h1&gt;</span>
+<span>&lt;nav&gt;메뉴&lt;/nav&gt;</span></div>
+      </div>
+      <div class="pane remote">
+        <div class="ph"><b>원격</b> · IDC-A (읽기전용)</div>
+        <div class="dcode"><span>&lt;?php $nav = ["home","docs"]; ?&gt;</span>
+<span class="add">&lt;h1&gt;IDC 운영 관리자&lt;/h1&gt;</span>
+<span>&lt;nav&gt;메뉴&lt;/nav&gt;</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="tag">3</span>충돌 경고 · 활동 로그</h2>
+  <div class="two">
+    <div>
+      <p class="cap">업로드 직전 원격이 바뀌었을 때 뜨는 확인창.</p>
+      <div class="dlg">
+        <div class="warnrow">
+          <div class="wi">⚠️</div>
+          <div>
+            <h4>업로드 충돌</h4>
+            <p>다른 사람이 원격 파일을 수정했습니다. 그대로 올리면 그 변경이 사라질 수 있습니다.</p>
+            <div class="path">/var/www/html/inc/header.php</div>
+          </div>
+        </div>
+        <div class="btns">
+          <span class="btn">원격과 비교</span>
+          <span class="btn pri">덮어쓰기</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">폴더/서버 전체 다운로드 시 실시간 활동 로그.</p>
+      <div class="outp">
+        <div class="oh">출력 · IDC Deploy</div>
+        <pre>=== 폴더 다운로드: inc (48개, 동시 4) ===
+  <span class="dim">[발견] /var/www/html/inc/db.php</span>
+  <span class="dim">[발견] /var/www/html/inc/header.php</span>
+스캔 완료: 48개 파일. 다운로드 시작…
+  <span class="ok">✓</span> inc/db.php  (1.2 KB)
+  <span class="ok">✓</span> inc/header.php  (2.0 KB)
+  <span class="ok">✓</span> inc/lib/util.php  (840 B)
+  <span class="warnc">✗</span> inc/big.zip — timeout
+=== 완료: 47개 성공, 1개 실패 ===</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">IDC Deploy v1.0.8 · 화면 구성 목업 (실제 색·아이콘은 VSCode 테마에 따라 달라질 수 있음) · 사용법: help.html · 구조: overview.html</div>
+</div>
+</body>
+</html>

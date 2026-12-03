@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IDC Deploy — 패치노트 관리</title>
+<style>
+  :root{
+    --bg:#f7f8fb; --surface:#ffffff; --surface-2:#eef2f7; --line:#dfe5ee;
+    --ink:#10203a; --ink-soft:#253348; --muted:#657184; --accent:#2f5fe0; --accent-soft:#e8eefe;
+    --feature:#2f5fe0; --improve:#1a7f4b; --fix:#a5561b; --other:#657184;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){:root{
+    --bg:#0e131a; --surface:#171e28; --surface-2:#202836; --line:#2a3444;
+    --ink:#e7edf5; --ink-soft:#c3cdda; --muted:#93a0b2; --accent:#6f9bff; --accent-soft:rgba(111,155,255,.14);
+    --feature:#6f9bff; --improve:#58c896; --fix:#e0a35e; --other:#93a0b2;
+  }}
+  :root[data-theme="light"]{--bg:#f7f8fb;--surface:#fff;--surface-2:#eef2f7;--line:#dfe5ee;--ink:#10203a;--ink-soft:#253348;--muted:#657184;--accent:#2f5fe0;--accent-soft:#e8eefe;--feature:#2f5fe0;--improve:#1a7f4b;--fix:#a5561b;--other:#657184;}
+  :root[data-theme="dark"]{--bg:#0e131a;--surface:#171e28;--surface-2:#202836;--line:#2a3444;--ink:#e7edf5;--ink-soft:#c3cdda;--muted:#93a0b2;--accent:#6f9bff;--accent-soft:rgba(111,155,255,.14);--feature:#6f9bff;--improve:#58c896;--fix:#e0a35e;--other:#93a0b2;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:820px;margin:0 auto;padding:36px 22px 90px}
+  header{display:flex;align-items:flex-end;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  .kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:28px;margin:6px 0 2px;letter-spacing:-.02em;font-weight:800}
+  .sub{color:var(--muted);font-size:13px;margin:0}
+  .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+  button{font:inherit;font-size:13px;cursor:pointer;border:none;border-radius:8px;padding:8px 14px;
+    background:var(--accent);color:#fff}
+  button:hover{filter:brightness(1.06)}
+  button.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  button.sec:hover{background:var(--surface-2)}
+  button.danger{background:transparent;color:#e5534b;border:1px solid var(--line);padding:5px 10px;font-size:12px}
+  button.small{padding:5px 10px;font-size:12px}
+  a.navlink{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);
+    border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:12px}
+  a.navlink:hover{background:var(--surface-2)}
+  a.dl-latest{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;font-weight:700;
+    color:#fff;background:var(--accent);border-radius:8px;padding:8px 14px;white-space:nowrap;
+    box-shadow:0 2px 8px rgba(47,95,224,.28)}
+  a.dl-latest:hover{filter:brightness(1.06)}
+  a.dl-latest .v{font-family:var(--mono);font-size:12px;opacity:.9}
+
+  /* form card */
+  .form{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px;margin-bottom:22px;display:none}
+  .form.open{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .grid .full{grid-column:1 / -1}
+  label{display:block;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 4px;font-weight:650}
+  input,select,textarea{width:100%;padding:8px 10px;border-radius:7px;font:inherit;font-size:13px;
+    background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+  textarea{min-height:80px;resize:vertical;font-family:var(--sans)}
+  .form .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  .err{color:#e5534b;font-size:12.5px;margin-right:auto;align-self:center}
+
+  /* list */
+  .note{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px 18px;margin-bottom:12px}
+  .note .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .ver{font-family:var(--mono);font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 9px;font-weight:700}
+  .type{font-size:11px;border-radius:999px;padding:2px 9px;font-weight:700;color:#fff}
+  .type.feature{background:var(--feature)} .type.improve{background:var(--improve)}
+  .type.fix{background:var(--fix)} .type.other{background:var(--other)}
+  .date{color:var(--muted);font-size:12px;font-family:var(--mono)}
+  .note .acts{margin-left:auto;display:flex;gap:6px}
+  .dl{margin-left:auto;text-decoration:none;font-size:12px;font-weight:650;color:var(--accent);
+    background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:4px 11px;white-space:nowrap}
+  .dl:hover{filter:brightness(1.05)}
+  .note h3{margin:10px 0 4px;font-size:16px}
+  .note p{margin:0;color:var(--ink-soft);font-size:13.5px;white-space:pre-wrap}
+  .note .shot{display:block;max-width:100%;margin-top:12px;border:1px solid var(--line);border-radius:10px}
+  .note .shotlink:hover .shot{border-color:var(--accent)}
+  .empty{color:var(--muted);text-align:center;padding:40px;border:1px dashed var(--line);border-radius:12px}
+  .toggle{display:inline-flex;align-items:center;gap:6px}
+  @media(max-width:620px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kick">IDC Deploy</div>
+      <h1>패치노트</h1>
+      <p class="sub">버전별 변경 이력</p>
+    </div>
+    <div class="sp">
+      <a class="dl-latest" id="latestDl" href="#" style="display:none" title="최신 버전 .vsix 다운로드">⬇ 최신 버전 <span class="v" id="latestVer"></span></a>
+      <a class="sec small navlink" href="/docs/overview.html">📊 구조</a>
+      <a class="sec small navlink" href="/docs/help.html">📖 사용 가이드</a>
+      <button class="sec small toggle" id="themeBtn"><span id="themeIco">☾</span><span id="themeTxt">다크</span></button>
+    </div>
+  </header>
+
+  <div id="list"></div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const api = "/api/notes";
+  const TYPE_LABEL = { feature:"기능 추가", improve:"개선", fix:"버그 수정", other:"기타" };
+
+  // theme
+  (function(){
+    const root=document.documentElement, KEY="idc-pn-theme";
+    let s=null; try{s=localStorage.getItem(KEY)}catch(e){}
+    if(s) root.setAttribute("data-theme",s);
+    function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+    function render(){const t=cur();$("themeIco").textContent=t==="dark"?"☀":"☾";$("themeTxt").textContent=t==="dark"?"라이트":"다크"}
+    $("themeBtn").onclick=function(){const n=cur()==="dark"?"light":"dark";root.setAttribute("data-theme",n);try{localStorage.setItem(KEY,n)}catch(e){}render()};
+    render();
+  })();
+
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+  // "1.0.10" > "1.0.9" 처럼 숫자 단위로 비교
+  function cmpVer(a,b){
+    const pa=String(a).split(".").map(Number), pb=String(b).split(".").map(Number);
+    for(let i=0;i<Math.max(pa.length,pb.length);i++){
+      const d=(pa[i]||0)-(pb[i]||0); if(d) return d;
+    }
+    return 0;
+  }
+
+  function showLatest(notes){
+    const latest = notes.map(n=>n.version).sort(cmpVer).pop();
+    if(!latest) return;
+    const el = $("latestDl");
+    el.href = "/deploy/idc-deploy-"+encodeURIComponent(latest)+".vsix";
+    $("latestVer").textContent = "v"+latest;
+    el.style.display = "";
+  }
+
+  async function load(){
+    const res = await fetch(api);
+    const notes = await res.json();
+    const list = $("list");
+    if(!notes.length){ list.innerHTML='<div class="empty">아직 패치노트가 없습니다.</div>'; return; }
+    showLatest(notes);
+    list.innerHTML = notes.map(function(n){
+      return '<div class="note">'
+        + '<div class="top">'
+        +   '<span class="ver">v'+esc(n.version)+'</span>'
+        +   '<span class="type '+esc(n.type)+'">'+(TYPE_LABEL[n.type]||n.type)+'</span>'
+        +   '<span class="date">'+esc(n.date)+'</span>'
+        +   '<a class="dl" href="/deploy/idc-deploy-'+esc(n.version)+'.vsix" title="이 버전 .vsix 다운로드">⬇ 다운로드</a>'
+        + '</div>'
+        + '<h3>'+esc(n.title)+'</h3>'
+        + (n.body ? '<p>'+esc(n.body)+'</p>' : '')
+        + (n.image ? '<a class="shotlink" href="'+esc(n.image)+'" target="_blank" rel="noopener"><img class="shot" src="'+esc(n.image)+'" alt="v'+esc(n.version)+' 스크린샷" loading="lazy"></a>' : '')
+        + '</div>';
+    }).join("");
+  }
+
+  load();
+</script>
+</body>
+</html>

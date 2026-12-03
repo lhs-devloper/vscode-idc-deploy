@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IDC Deploy — 구조 한눈에</title>
+<style>
+  :root {
+    --bg:#f7f8fb; --surface:#ffffff; --surface-2:#eef2f7; --line:#dfe5ee;
+    --ink:#10203a; --ink-soft:#253348; --muted:#657184;
+    --accent:#2f5fe0; --accent-soft:#e8eefe;
+    --local:#1a7f4b; --local-soft:#e4f6ec;
+    --remote:#a5561b; --remote-soft:#fbeee1;
+    --warn:#9a6a00; --shadow:0 16px 40px rgba(16,32,58,.08);
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --maxw:1120px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e131a; --surface:#171e28; --surface-2:#202836; --line:#2a3444;
+      --ink:#e7edf5; --ink-soft:#c3cdda; --muted:#93a0b2;
+      --accent:#6f9bff; --accent-soft:rgba(111,155,255,.14);
+      --local:#58c896; --local-soft:rgba(88,200,150,.14);
+      --remote:#e0a35e; --remote-soft:rgba(224,163,94,.14);
+      --warn:#e0b054; --shadow:0 18px 42px rgba(0,0,0,.28);
+    }
+  }
+  :root[data-theme="light"]{--bg:#f7f8fb;--surface:#ffffff;--surface-2:#eef2f7;--line:#dfe5ee;--ink:#10203a;--ink-soft:#253348;--muted:#657184;--accent:#2f5fe0;--accent-soft:#e8eefe;--local:#1a7f4b;--local-soft:#e4f6ec;--remote:#a5561b;--remote-soft:#fbeee1;--warn:#9a6a00;--shadow:0 16px 40px rgba(16,32,58,.08);}
+  :root[data-theme="dark"]{--bg:#0e131a;--surface:#171e28;--surface-2:#202836;--line:#2a3444;--ink:#e7edf5;--ink-soft:#c3cdda;--muted:#93a0b2;--accent:#6f9bff;--accent-soft:rgba(111,155,255,.14);--local:#58c896;--local-soft:rgba(88,200,150,.14);--remote:#e0a35e;--remote-soft:rgba(224,163,94,.14);--warn:#e0b054;--shadow:0 18px 42px rgba(0,0,0,.28);}
+
+  * { box-sizing:border-box; }
+  html,body { background:var(--bg); }
+  body { margin:0; color:var(--ink); font-family:var(--sans); line-height:1.6;
+         -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:var(--maxw); margin:0 auto; padding:0 28px 96px; }
+
+  .topbar { position:sticky; top:0; z-index:10; backdrop-filter:blur(14px);
+    background:var(--bg); background:color-mix(in srgb, var(--bg) 86%, transparent); border-bottom:1px solid var(--line); }
+  .topbar .inner { max-width:var(--maxw); margin:0 auto; padding:10px 28px; display:flex; align-items:center; gap:14px; }
+  .brand { display:flex; align-items:center; gap:9px; min-width:0; font-weight:750; letter-spacing:-.01em; }
+  .mark { width:26px; height:26px; border-radius:7px; display:grid; place-items:center; background:var(--accent); color:white; font:800 13px/1 var(--mono); }
+  .mini-nav { margin-left:auto; display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  .mini-nav a { text-decoration:none; color:var(--muted); font-size:12.5px; padding:6px 9px; border-radius:7px; }
+  .mini-nav a:hover { color:var(--ink); background:var(--surface-2); }
+  .mini-nav a.doclink { color:var(--accent); font-weight:600; background:var(--accent-soft); }
+
+  header.hero { padding:44px 0 24px; margin-bottom:10px; display:grid; grid-template-columns:minmax(0,1fr) 320px;
+    gap:26px; align-items:end; }
+  .kick { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1 { font-size:clamp(34px,5vw,56px); line-height:1.04; margin:10px 0 14px; letter-spacing:-.025em; font-weight:800; text-wrap:balance; }
+  .lead { color:var(--muted); margin:0; max-width:66ch; font-size:17px; line-height:1.7; }
+  .hero-panel { border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow); padding:16px; }
+  .hero-panel .label { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:10px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { min-height:70px; border:1px solid var(--line); border-radius:8px; background:var(--bg); padding:10px; }
+  .stat b { display:block; font-size:20px; line-height:1.1; }
+  .stat span { display:block; margin-top:5px; color:var(--muted); font-size:11.5px; line-height:1.35; }
+  .quick-links { display:flex; gap:8px; margin-top:12px; }
+  .quick-links a { flex:1; text-align:center; text-decoration:none; color:var(--accent); background:var(--accent-soft); border-radius:8px; padding:7px 8px; font-size:12.5px; font-weight:650; }
+  .toggle { flex:none; display:inline-flex; align-items:center; gap:7px; cursor:pointer; font:inherit;
+    font-size:13px; padding:7px 11px; border:1px solid var(--line); border-radius:8px;
+    background:var(--surface); color:var(--ink); }
+  .toggle:hover { background:var(--surface-2); }
+  .toggle:focus-visible, .quick-links a:focus-visible, .mini-nav a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  h2 { font-size:22px; margin:46px 0 14px; letter-spacing:-.015em; font-weight:760;
+       display:flex; align-items:center; gap:10px; scroll-margin-top:78px; }
+  h2 .tag { font-family:var(--mono); font-size:12px; color:var(--accent); background:var(--accent-soft);
+    border-radius:6px; padding:2px 8px; }
+  code { font-family:var(--mono); font-size:.85em; background:var(--surface-2); padding:1.5px 6px; border-radius:5px; }
+
+  /* architecture */
+  .arch { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:stretch; gap:14px; }
+  .col { border:1px solid var(--line); border-radius:12px; padding:18px; background:var(--surface); box-shadow:0 1px 0 rgba(16,32,58,.02); }
+  .col h3 { margin:0 0 4px; font-size:16px; display:flex; align-items:center; gap:8px; }
+  .col .sub { color:var(--muted); font-size:12px; margin:0 0 12px; }
+  .col.local { box-shadow:inset 0 3px 0 var(--local); }
+  .col.ext   { box-shadow:inset 0 3px 0 var(--accent); }
+  .col.remote{ box-shadow:inset 0 3px 0 var(--remote); }
+  .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .dot.l{background:var(--local);} .dot.e{background:var(--accent);} .dot.r{background:var(--remote);}
+  .chiplist { display:flex; flex-direction:column; gap:7px; }
+  .chip { font-size:12.5px; background:var(--surface-2); border:1px solid var(--line); border-radius:7px;
+    padding:6px 9px; color:var(--ink-soft); }
+  .arrow { align-self:center; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted); min-width:78px; }
+  .arrow .a { font-size:18px; line-height:1; color:var(--accent); }
+  .arrow .t { font-size:10.5px; text-align:center; }
+  @media (max-width:820px){ .arch{ grid-template-columns:1fr; } .arrow{ flex-direction:row; min-width:0; } .arrow .a{transform:rotate(90deg);} }
+
+  /* flow pipeline */
+  .flow { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; align-items:stretch; counter-reset:flow; }
+  .step { min-height:98px; border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:13px; position:relative; }
+  .step::after { content:""; position:absolute; left:13px; right:13px; bottom:0; height:3px; border-radius:999px 999px 0 0; background:var(--accent); opacity:.75; }
+  .step .n { font-family:var(--mono); font-size:11px; color:var(--accent); font-weight:750; }
+  .step b { display:block; font-size:14px; margin:7px 0 2px; line-height:1.25; }
+  .step span { font-size:11.5px; color:var(--muted); }
+  .branch { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .branch .b { flex:1 1 240px; border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--accent-soft); font-size:12.5px; color:var(--ink-soft); }
+  .branch .b b{ color:var(--ink); }
+
+  /* feature cards */
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(245px,1fr)); gap:12px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:15px 16px; background:var(--surface); min-height:136px; }
+  .card .ic { width:34px; height:34px; display:grid; place-items:center; border-radius:8px; background:var(--surface-2); font-size:18px; }
+  .card h4 { margin:10px 0 4px; font-size:14.5px; }
+  .card p { margin:0; font-size:12.5px; color:var(--muted); line-height:1.55; }
+
+  /* tree */
+  .tree { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; overflow-x:auto; box-shadow:var(--shadow); }
+  .tree pre { margin:0; font-family:var(--mono); font-size:12.5px; line-height:1.7; color:var(--ink-soft); }
+  .tree .c { color:var(--muted); }
+
+  /* tables */
+  .tbl { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  thead th { font-size:11.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  tbody tr:last-child td { border-bottom:none; }
+  td code{ white-space:nowrap; }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media (max-width:760px){ .cols2{ grid-template-columns:1fr; } }
+  .foot { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .foot a { color:var(--accent); text-underline-offset:3px; }
+  @media (max-width:980px){ header.hero{ grid-template-columns:1fr; } .hero-panel{ max-width:520px; } .flow{ grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:680px){ .wrap{ padding:0 18px 78px; } .topbar .inner{ padding:9px 18px; align-items:flex-start; } .mini-nav{ display:none; } header.hero{ padding-top:32px; } .stats{ grid-template-columns:1fr 1fr; } .flow{ grid-template-columns:1fr 1fr; } h1{ font-size:34px; } }
+  @media (max-width:460px){ .stats,.flow{ grid-template-columns:1fr; } .quick-links{ flex-direction:column; } }
+
+  /* ===== embedded UI mockup (scoped to .uishot, VSCode-dark 근사) ===== */
+  .uishot{ --vs-activity:#2b2f36; --vs-side:#20242b; --vs-side2:#171b21; --vs-editor:#1b1f26;
+    --vs-tabbar:#171b21; --vs-status:#2f5fe0; --vs-ink:#cdd3dc; --vs-dim:#8b95a3; --vs-line:#2c333d;
+    --vs-accent:#5aa2ff; --vs-green:#5bc98d; }
+  .uishot .cap{ color:var(--muted); font-size:13px; margin:0 0 14px; }
+  .uishot .uih{ font-size:15px; margin:28px 0 10px; font-weight:700; }
+  .uishot .frame-cap{ color:var(--muted); font-size:12px; margin-top:8px; font-family:var(--mono); }
+  .uishot .two{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px){ .uishot .two{ grid-template-columns:1fr; } }
+  .uishot .scroll{ overflow-x:auto; border-radius:12px; }
+  .uishot .scroll .win{ min-width:860px; }
+  .uishot .win{ border:1px solid var(--vs-line); border-radius:12px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.4); background:var(--vs-editor); }
+  .uishot .titlebar{ height:34px; background:var(--vs-side2); display:flex; align-items:center; gap:8px; padding:0 12px; border-bottom:1px solid var(--vs-line); }
+  .uishot .dots{ display:flex; gap:7px; }
+  .uishot .dots i{ width:11px; height:11px; border-radius:50%; }
+  .uishot .dots i:nth-child(1){background:#ff5f57}.uishot .dots i:nth-child(2){background:#febc2e}.uishot .dots i:nth-child(3){background:#28c840}
+  .uishot .titlebar .title{ color:var(--vs-dim); font-size:12px; margin:0 auto; }
+  .uishot .body{ display:grid; grid-template-columns:48px 264px 1fr; min-height:520px; }
+  .uishot .activity{ background:var(--vs-activity); display:flex; flex-direction:column; align-items:center; padding:10px 0; gap:16px; }
+  .uishot .act{ width:26px; height:26px; display:grid; place-items:center; color:#7e8794; font-size:18px; position:relative; }
+  .uishot .act.on{ color:#fff; }
+  .uishot .act.on::before{ content:""; position:absolute; left:-11px; top:-3px; bottom:-3px; width:2px; background:#fff; border-radius:2px; }
+  .uishot .act .cnt{ position:absolute; right:-6px; top:-4px; background:var(--vs-accent); color:#0a1220; font-size:9px; font-weight:800; border-radius:8px; padding:0 4px; }
+  .uishot .side{ background:var(--vs-side); border-right:1px solid var(--vs-line); display:flex; flex-direction:column; min-width:0; }
+  .uishot .side .head{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--vs-dim); padding:12px 14px 6px; }
+  .uishot .view{ border-top:1px solid var(--vs-line); }
+  .uishot .view .vhead{ display:flex; align-items:center; gap:6px; padding:7px 10px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--vs-dim); font-weight:700; }
+  .uishot .view .vhead .toolbar{ margin-left:auto; display:flex; gap:9px; color:#9aa4b2; font-size:13px; }
+  .uishot .view .vhead .chev{ font-size:10px; }
+  .uishot .rtree{ padding:2px 0 8px; }
+  .uishot .row{ display:flex; align-items:center; gap:6px; padding:3px 10px 3px 14px; font-size:13px; color:var(--vs-ink); position:relative; }
+  .uishot .row .tw{ color:var(--vs-dim); width:10px; font-size:10px; }
+  .uishot .row .ic{ width:16px; text-align:center; font-size:13px; }
+  .uishot .row.dir .ic{ color:#c8a35a; }
+  .uishot .row .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .uishot .row .sz{ margin-left:auto; color:var(--vs-dim); font-size:11px; font-family:var(--mono); }
+  .uishot .row.sel{ background:rgba(90,162,255,.16); }
+  .uishot .row.remote .nm{ color:var(--vs-accent); }
+  .uishot .row .inline{ margin-left:auto; display:flex; align-items:center; gap:2px; }
+  .uishot .row .inline .ib{ width:22px; height:22px; display:grid; place-items:center; border-radius:5px; color:#9aa4b2; cursor:default; }
+  .uishot .row .inline .ib:hover{ background:rgba(255,255,255,.10); color:#e3e9f1; }
+  .uishot .row .inline .ib.del:hover{ color:#ff9d9d; }
+  .uishot .row .inline svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .uishot .indent{ padding-left:30px; } .uishot .indent2{ padding-left:46px; }
+  .uishot .help{ border-top:1px solid var(--vs-line); padding:10px 12px; }
+  .uishot .help .grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+  .uishot .help .b{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--vs-ink); background:#262c35; border:1px solid var(--vs-line); border-radius:6px; padding:6px 8px; }
+  .uishot .editor{ display:flex; flex-direction:column; min-width:0; }
+  .uishot .tabs{ display:flex; background:var(--vs-tabbar); border-bottom:1px solid var(--vs-line); height:36px; }
+  .uishot .tab{ display:flex; align-items:center; gap:7px; padding:0 14px; font-size:12.5px; color:var(--vs-dim); border-right:1px solid var(--vs-line); }
+  .uishot .tab.on{ background:var(--vs-editor); color:var(--vs-ink); }
+  .uishot .tab .cl{ color:var(--vs-accent); }
+  .uishot .tab .x{ margin-left:6px; color:var(--vs-dim); }
+  .uishot .content{ flex:1; display:flex; min-height:0; }
+  .uishot .gutter{ padding:12px 8px; color:#5b6472; font-family:var(--mono); font-size:12.5px; text-align:right; background:var(--vs-editor); }
+  .uishot .code{ flex:1; padding:12px 14px; font-family:var(--mono); font-size:12.5px; line-height:1.75; overflow:auto; color:#c8d0da; white-space:pre; }
+  .uishot .k{color:#c586c0}.uishot .s{color:#ce9178}.uishot .code .c{color:#6a9955}.uishot .v{color:#9cdcfe}.uishot .code .t{color:#4ec9b0}.uishot .f{color:#dcdcaa}
+  .uishot .ro{ margin-left:auto; background:#33405a; color:#bcd0f0; font-size:10.5px; padding:2px 8px; border-radius:10px; align-self:center; margin-right:10px; }
+  .uishot .status{ height:24px; background:var(--vs-status); color:#eaf1ff; display:flex; align-items:center; font-size:11.5px; }
+  .uishot .status .l,.uishot .status .r{ display:flex; align-items:center; gap:14px; padding:0 12px; }
+  .uishot .status .r{ margin-left:auto; }
+  .uishot .status .seg{ display:flex; align-items:center; gap:5px; }
+  .uishot .stage{ position:relative; }
+  .uishot .ctx{ position:absolute; background:#2a2f38; border:1px solid #3a4250; border-radius:8px; box-shadow:0 16px 40px rgba(0,0,0,.5); padding:5px; min-width:210px; font-size:12.5px; }
+  .uishot .ctx .mi{ display:flex; align-items:center; gap:9px; padding:6px 10px; border-radius:5px; color:var(--vs-ink); }
+  .uishot .ctx .mi.hot{ background:rgba(90,162,255,.18); }
+  .uishot .ctx .mi .ic{ width:16px; text-align:center; color:#9aa4b2; }
+  .uishot .ctx .sep{ height:1px; background:#3a4250; margin:5px 6px; }
+  .uishot .ctx .danger{ color:#ff8a8a; }
+  .uishot .diff{ display:grid; grid-template-columns:1fr 1fr; min-height:220px; }
+  .uishot .diff .ph{ display:flex; align-items:center; gap:8px; padding:6px 12px; font-size:12px; border-bottom:1px solid var(--vs-line); background:var(--vs-tabbar); color:var(--vs-dim); }
+  .uishot .diff .local .ph b{ color:var(--vs-green); } .uishot .diff .remote .ph b{ color:var(--vs-accent); }
+  .uishot .diff .remote{ border-left:1px solid var(--vs-line); }
+  .uishot .dcode{ font-family:var(--mono); font-size:12px; line-height:1.7; padding:8px 12px; white-space:pre; color:#c8d0da; }
+  .uishot .add{ background:rgba(91,201,141,.16); display:block; } .uishot .del{ background:rgba(255,107,107,.16); display:block; }
+  .uishot .dlg{ border:1px solid var(--vs-line); border-radius:10px; background:#20252d; padding:18px; }
+  .uishot .dlg .warnrow{ display:flex; gap:10px; align-items:flex-start; }
+  .uishot .dlg .wi{ font-size:20px; } .uishot .dlg h4{ margin:0 0 6px; font-size:14px; } .uishot .dlg p{ margin:0; color:var(--muted); font-size:12.5px; }
+  .uishot .dlg .path{ font-family:var(--mono); font-size:12px; color:var(--vs-accent); margin:8px 0; }
+  .uishot .dlg .btns{ display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+  .uishot .dlg .btn{ font-size:12.5px; padding:6px 14px; border-radius:6px; border:1px solid var(--vs-line); background:#2b323c; color:var(--vs-ink); }
+  .uishot .dlg .btn.pri{ background:var(--vs-status); border-color:var(--vs-status); color:#fff; }
+  .uishot .outp{ border:1px solid var(--vs-line); border-radius:10px; overflow:hidden; background:var(--vs-editor); }
+  .uishot .outp .oh{ padding:6px 12px; background:var(--vs-tabbar); border-bottom:1px solid var(--vs-line); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--vs-dim); }
+  .uishot .outp pre{ margin:0; padding:10px 14px; font-family:var(--mono); font-size:11.5px; line-height:1.7; color:#b9c2ce; white-space:pre-wrap; }
+  .uishot .ok{color:#5bc98d}.uishot .warnc{color:#e0b054}.uishot .dim{color:#7e8794}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="inner">
+    <div class="brand"><span class="mark">IDC</span><span>Deploy Overview</span></div>
+    <nav class="mini-nav" aria-label="요약 목차">
+      <a href="#arch">구조</a>
+      <a href="#ui">화면</a>
+      <a href="#flow">흐름</a>
+      <a href="#features">기능</a>
+      <a href="#code">코드</a>
+      <a href="#ref">설정</a>
+      <a href="help.html" class="doclink">📖 사용 가이드 ↗</a>
+      <a href="/" class="doclink">📝 패치노트 ↗</a>
+    </nav>
+    <button class="toggle" id="theme-toggle" type="button"><span class="ico">☾</span><span class="txt">다크</span></button>
+  </div>
+</div>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="kick">사내 VSCode 확장 · 구조 요약</div>
+      <h1>IDC Deploy — 한눈에 보기</h1>
+      <p class="lead">IDC 서버(SFTP·FTP)의 파일을 VSCode에서 미리보고, 받아 편집하고, 저장하면 올려주는 확장. 아래는 전체 구조·흐름·기능 정리입니다.</p>
+    </div>
+    <aside class="hero-panel" aria-label="핵심 요약">
+      <div class="label">Core Loop</div>
+      <div class="stats">
+        <div class="stat"><b>SFTP/FTP</b><span>원격 서버 탐색과 전송</span></div>
+        <div class="stat"><b>VSCode</b><span>미리보기·편집·저장</span></div>
+        <div class="stat"><b>Diff</b><span>충돌 감지와 최신 확인</span></div>
+        <div class="stat"><b>4x</b><span>기본 병렬 다운로드</span></div>
+      </div>
+      <div class="quick-links">
+        <a href="#flow">작업 흐름</a>
+        <a href="help.html">사용 가이드</a>
+      </div>
+    </aside>
+  </header>
+
+  <h2 id="arch"><span class="tag">ARCH</span>구조 한눈에</h2>
+  <div class="arch">
+    <div class="col local">
+      <h3><span class="dot l"></span>로컬 (VSCode)</h3>
+      <p class="sub">워크스페이스 = 원격 remotePath에 매핑</p>
+      <div class="chiplist">
+        <div class="chip">편집·저장하는 실제 파일</div>
+        <div class="chip">다운로드 기준선(mtime·size) 기록</div>
+        <div class="chip">저장 시 업로드 트리거</div>
+      </div>
+    </div>
+    <div class="arrow"><span class="a">⇄</span><span class="t">저장→업로드<br/>열기→비교</span></div>
+    <div class="col ext">
+      <h3><span class="dot e"></span>확장 (IDC Deploy)</h3>
+      <p class="sub">연결 풀 · 사이드탭 · 안전장치</p>
+      <div class="chiplist">
+        <div class="chip">사이드탭 트리 · 미리보기</div>
+        <div class="chip">업로드 방식/충돌/최신 판정</div>
+        <div class="chip">연결 풀 + 병렬 전송</div>
+      </div>
+    </div>
+    <div class="arrow"><span class="a">⇄</span><span class="t">SFTP / FTP<br/>list·get·put</span></div>
+    <div class="col remote">
+      <h3><span class="dot r"></span>원격 (IDC 서버)</h3>
+      <p class="sub">운영/개발 서버의 배포 파일</p>
+      <div class="chiplist">
+        <div class="chip">html·css·js·php·이미지…</div>
+        <div class="chip">여러 서버 등록·전환</div>
+        <div class="chip">폴더·파일 생성/삭제</div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="ui"><span class="tag">UI</span>화면 구성 — 이렇게 보입니다</h2>
+  <div class="uishot">
+    <p class="cap">왼쪽부터 액티비티 바 → IDC 사이드탭(원격 트리 + 사용법 패널) → 에디터(읽기전용 미리보기) → 상태바. 트리 우클릭에 생성·삭제 포함.</p>
+    <div class="scroll"><div class="win stage">
+      <div class="titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="title">프로젝트 — index.php (미리보기) — IDC Deploy</div></div>
+      <div class="body">
+        <div class="activity">
+          <div class="act">🗎</div><div class="act">🔍</div><div class="act">⑂</div><div class="act">▷</div>
+          <div class="act on">🖥<span class="cnt">IDC</span></div><div class="act">🧩</div>
+        </div>
+        <div class="side">
+          <div class="head">IDC</div>
+          <div class="view">
+            <div class="vhead"><span class="chev">▾</span> 원격 폴더 구조
+              <span class="toolbar">＋📄 ＋📁 ⟳ ▤ ↻ ⬍ ⬇ 🖥</span>
+            </div>
+            <div class="rtree">
+              <div class="row dir"><span class="tw">▾</span><span class="ic">📁</span><span class="nm">/var/www/html</span></div>
+              <div class="row dir indent"><span class="tw">▸</span><span class="ic">📁</span><span class="nm">css</span></div>
+              <div class="row dir indent"><span class="tw">▾</span><span class="ic">📁</span><span class="nm">inc</span></div>
+              <div class="row indent2"><span class="tw"></span><span class="ic">📄</span><span class="nm">db.php</span><span class="sz">1.2 KB</span></div>
+              <div class="row indent2 sel remote"><span class="tw"></span><span class="ic">📄</span><span class="nm">header.php</span><span class="inline"><span class="ib" title="로컬로 다운로드"><svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></svg></span><span class="ib" title="경로 복사"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M6 15V6a2 2 0 0 1 2-2h8"/></svg></span><span class="ib del" title="원격에서 삭제"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4L18.5 7"/></svg></span></span></div>
+              <div class="row remote"><span class="tw"></span><span class="ic">📄</span><span class="nm">index.php</span><span class="sz">3.4 KB</span></div>
+              <div class="row dir"><span class="tw">▸</span><span class="ic">📁</span><span class="nm">uploads</span></div>
+            </div>
+          </div>
+          <div class="view help">
+            <div class="vhead"><span class="chev">▾</span> 사용법 · 바로가기</div>
+            <div class="grid">
+              <div class="b">📄 설정 파일</div><div class="b">🖥 서버 선택</div>
+              <div class="b">⬇ 서버 전체</div><div class="b">↻ 재접속</div>
+              <div class="b">❓ 전체 사용법</div><div class="b">▤ 활동 로그</div>
+            </div>
+          </div>
+        </div>
+        <div class="editor">
+          <div class="tabs">
+            <div class="tab on">☁ <span class="cl">index.php</span> <span class="x">✕</span></div>
+            <div class="tab">db.php <span class="x">✕</span></div>
+            <span class="ro">읽기전용 · 원격 미리보기</span>
+          </div>
+          <div class="content">
+            <div class="gutter">1
+2
+3
+4
+5
+6
+7</div>
+            <div class="code"><span class="k">&lt;?php</span>
+<span class="v">$title</span> = <span class="s">"IDC 운영"</span>;
+<span class="k">include</span> <span class="s">"inc/header.php"</span>;
+<span class="c">// 미리보기: 로컬에 저장되지 않음</span>
+<span class="k">echo</span> <span class="f">render</span>(<span class="v">$title</span>);
+<span class="k">?&gt;</span>
+</div>
+          </div>
+          <div class="status">
+            <div class="l"><span class="seg">🖥 IDC: IDC-A ●</span><span class="seg">⑂ main</span></div>
+            <div class="r"><span class="seg">☁ IDC 원격 · 읽기전용</span><span class="seg">UTF-8</span><span class="seg">PHP</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ctx" style="left:150px;top:250px">
+        <div class="mi"><span class="ic">👁</span>미리보기 (읽기전용)</div>
+        <div class="mi hot"><span class="ic">⬇</span>로컬로 다운로드 (편집)</div>
+        <div class="mi"><span class="ic">📋</span>경로 복사</div>
+        <div class="sep"></div>
+        <div class="mi"><span class="ic">＋📁</span>원격 폴더 생성</div>
+        <div class="mi"><span class="ic">＋📄</span>원격 파일 생성</div>
+        <div class="sep"></div>
+        <div class="mi danger"><span class="ic">🗑</span>원격에서 삭제</div>
+      </div>
+    </div></div>
+    <p class="frame-cap">① 트리(파랑=원격, hover ⬇/📋/🗑) · ② 사용법 패널 · ③ ☁ 미리보기 · ④ 상태바 · ⑤ 우클릭 메뉴</p>
+
+    <h3 class="uih">로컬 ↔ 원격 비교 (diff)</h3>
+    <div class="scroll"><div class="win">
+      <div class="titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="title">header.php — 로컬 ↔ 원격(IDC-A)</div></div>
+      <div class="diff">
+        <div class="pane local">
+          <div class="ph"><b>로컬</b> · header.php (편집 가능)</div>
+          <div class="dcode"><span>&lt;?php $nav = ["home","docs"]; ?&gt;</span>
+<span class="del">&lt;h1&gt;IDC 운영 콘솔&lt;/h1&gt;</span>
+<span>&lt;nav&gt;메뉴&lt;/nav&gt;</span></div>
+        </div>
+        <div class="pane remote">
+          <div class="ph"><b>원격</b> · IDC-A (읽기전용)</div>
+          <div class="dcode"><span>&lt;?php $nav = ["home","docs"]; ?&gt;</span>
+<span class="add">&lt;h1&gt;IDC 운영 관리자&lt;/h1&gt;</span>
+<span>&lt;nav&gt;메뉴&lt;/nav&gt;</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <h3 class="uih">충돌 경고 · 활동 로그</h3>
+    <div class="two">
+      <div class="dlg">
+        <div class="warnrow">
+          <div class="wi">⚠️</div>
+          <div>
+            <h4>업로드 충돌</h4>
+            <p>다른 사람이 원격 파일을 수정했습니다. 그대로 올리면 그 변경이 사라질 수 있습니다.</p>
+            <div class="path">/var/www/html/inc/header.php</div>
+          </div>
+        </div>
+        <div class="btns"><span class="btn">원격과 비교</span><span class="btn pri">덮어쓰기</span></div>
+      </div>
+      <div class="outp">
+        <div class="oh">출력 · IDC Deploy</div>
+        <pre>=== 폴더 다운로드: inc (48개, 동시 4) ===
+  <span class="dim">[발견] /var/www/html/inc/db.php</span>
+  <span class="dim">[발견] /var/www/html/inc/header.php</span>
+스캔 완료: 48개 파일. 다운로드 시작…
+  <span class="ok">✓</span> inc/db.php  (1.2 KB)
+  <span class="ok">✓</span> inc/header.php  (2.0 KB)
+  <span class="ok">✓</span> inc/lib/util.php  (840 B)
+  <span class="warnc">✗</span> inc/big.zip — timeout
+=== 완료: 47개 성공, 1개 실패 ===</pre>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="flow"><span class="tag">FLOW</span>작업 흐름</h2>
+  <div class="flow">
+    <div class="step"><span class="n">01</span><b>서버 선택</b><span>사이드탭/상태바</span></div>
+    <div class="step"><span class="n">02</span><b>탐색</b><span>원격 폴더 트리</span></div>
+    <div class="step"><span class="n">03</span><b>미리보기</b><span>읽기전용 ☁</span></div>
+    <div class="step"><span class="n">04</span><b>로컬로 다운로드</b><span>편집 시작</span></div>
+    <div class="step"><span class="n">05</span><b>편집·저장</b><span>⌘S</span></div>
+    <div class="step"><span class="n">06</span><b>업로드</b><span>uploadMode</span></div>
+  </div>
+  <div class="branch">
+    <div class="b"><b>업로드 방식</b> — <code>auto</code> 바로 · <code>confirm</code> 확인 후 · <code>manual</code> 수동만</div>
+    <div class="b"><b>안전장치</b> — 업로드 전 <b>충돌 감지</b>(diff), 열 때 <b>최신 확인</b>(다시 받기)</div>
+  </div>
+
+  <h2 id="features"><span class="tag">FEATURES</span>기능 맵</h2>
+  <div class="cards">
+    <div class="card"><div class="ic">🗂️</div><h4>전용 사이드탭</h4><p>연결 풀로 빠른 원격 폴더 탐색. 상태바에 연결 상태 표시.</p></div>
+    <div class="card"><div class="ic">👁️</div><h4>미리보기 vs 다운로드</h4><p>클릭=읽기전용(로컬에 안 씀), 명시적 다운로드로 편집. ☁ 뱃지로 구분.</p></div>
+    <div class="card"><div class="ic">⬆️</div><h4>업로드 방식</h4><p>서버별 auto/confirm/manual. 저장 시 상태바에 방식 표시.</p></div>
+    <div class="card"><div class="ic">🛡️</div><h4>충돌 방지</h4><p>남이 먼저 바꿨으면 덮어쓰기 전 경고 + 로컬↔원격 diff.</p></div>
+    <div class="card"><div class="ic">🔄</div><h4>최신 갱신</h4><p>열 때 원격이 더 최신이면 다시 받기 안내(autoPull 자동).</p></div>
+    <div class="card"><div class="ic">⚡</div><h4>병렬 다운로드</h4><p>폴더/서버 전체를 전용 연결 여러 개로 동시 다운로드(기본 4).</p></div>
+    <div class="card"><div class="ic">🚀</div><h4>병렬 업로드</h4><p>폴더·다중 파일을 전용 연결 여러 개로 동시 업로드(uploadConcurrency, 기본 4).</p></div>
+    <div class="card"><div class="ic">📁</div><h4>원격 생성·삭제</h4><p>폴더·파일 생성, 삭제(항상 확인·폴더 재귀).</p></div>
+    <div class="card"><div class="ic">🖼️</div><h4>바이너리 업로드</h4><p>탐색기 우클릭으로 이미지·exe 등도 업로드(폴더 재귀).</p></div>
+    <div class="card"><div class="ic">🚫</div><h4>제외(ignore)</h4><p>기본 + 워크스페이스 + 서버별 glob 패턴 합산.</p></div>
+    <div class="card"><div class="ic">🧭</div><h4>경로 복사·패널</h4><p>경로 복사, 우측 경로 패널로 전체 경로 확인.</p></div>
+    <div class="card"><div class="ic">📜</div><h4>활동 로그</h4><p>탐색·다운로드·업로드 내역을 출력 패널에 실시간 기록.</p></div>
+    <div class="card"><div class="ic">🔐</div><h4>안전한 인증</h4><p>비밀번호는 OS 키체인 저장. SFTP는 개인키·SSH 에이전트(Pageant) 인증 지원.</p></div>
+  </div>
+
+  <h2 id="code"><span class="tag">CODE</span>코드 구조</h2>
+  <div class="tree"><pre>src/
+├── extension.ts          <span class="c">진입점 · 명령 · 상태바 · 이벤트</span>
+├── config/
+│   ├── config.ts         <span class="c">설정 로드 · uploadMode/충돌 해석</span>
+│   └── ignore.ts         <span class="c">제외 glob 매칭</span>
+├── connection/
+│   ├── types.ts sftp.ts ftp.ts index.ts   <span class="c">SFTP/FTP 구현</span>
+│   ├── manager.ts        <span class="c">연결 풀 · 직렬화 · 병렬용 createRaw</span>
+│   └── secrets.ts        <span class="c">비밀번호 키체인</span>
+├── remote/
+│   ├── session.ts        <span class="c">활성 서버 · 경로 매핑</span>
+│   ├── explorer.ts       <span class="c">트리 · 다운로드(병렬) · 생성/삭제</span>
+│   ├── content.ts        <span class="c">읽기전용 미리보기</span>
+│   ├── sync.ts           <span class="c">업로드(병렬) · 충돌 감지</span>
+│   ├── state.ts          <span class="c">다운로드 기준선</span>
+│   └── pull.ts           <span class="c">최신 확인 · 비교(diff)</span>
+└── ui/
+    ├── pathPanel.ts decorations.ts        <span class="c">경로 패널 · 뱃지</span>
+    ├── helpView.ts helpPanel.ts           <span class="c">사이드탭/도움말</span>
+    └── updater.ts        <span class="c">자동 업데이트</span></pre></div>
+
+  <h2 id="ref"><span class="tag">REF</span>명령 · 설정</h2>
+  <div class="cols2">
+    <div class="tbl">
+      <table>
+        <thead><tr><th>주요 명령</th></tr></thead>
+        <tbody>
+          <tr><td>IDC: 설정 파일 생성 / 서버 선택</td></tr>
+          <tr><td>IDC: 접속된 서버 전체 로컬로 다운로드</td></tr>
+          <tr><td>IDC: 폴더 전체 다운로드 (우클릭)</td></tr>
+          <tr><td>IDC: 원격 폴더/파일 생성 · 원격에서 삭제</td></tr>
+          <tr><td>IDC: 원격으로 업로드 (탐색기 우클릭)</td></tr>
+          <tr><td>IDC: 제외 항목 선택 (창) — 체크박스로 다운로드 제외</td></tr>
+          <tr><td>IDC: 현재 파일 원격과 비교</td></tr>
+          <tr><td>IDC: 재접속 · 활동 로그 보기 · Help</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>설정</th><th>기본</th></tr></thead>
+        <tbody>
+          <tr><td><code>uploadMode</code> (서버별)</td><td>auto/confirm/manual</td></tr>
+          <tr><td><code>conflictCheck</code></td><td>true</td></tr>
+          <tr><td><code>checkRemoteOnOpen</code></td><td>true</td></tr>
+          <tr><td><code>autoPull</code></td><td>false</td></tr>
+          <tr><td><code>downloadConcurrency</code></td><td>4</td></tr>
+          <tr><td><code>uploadConcurrency</code></td><td>4</td></tr>
+          <tr><td><code>ignore</code></td><td>[]</td></tr>
+          <tr><td><code>updateUrl</code></td><td>""</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="foot"><span>IDC Deploy v1.0.8 · 구조 요약</span><a href="help.html">자세한 사용법 보기</a></div>
+</div>
+
+<script>
+  (function(){
+    var root=document.documentElement, KEY="idc-ov-theme", btn=document.getElementById("theme-toggle");
+    var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+    if(saved==="light"||saved==="dark") root.setAttribute("data-theme",saved);
+    function cur(){var t=root.getAttribute("data-theme"); return t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+    function render(){var t=cur(); btn.querySelector(".ico").textContent=t==="dark"?"☀":"☾"; btn.querySelector(".txt").textContent=t==="dark"?"라이트":"다크";}
+    btn.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark"; root.setAttribute("data-theme",n); try{localStorage.setItem(KEY,n);}catch(e){} render();});
+    render();
+  })();
+</script>
+</body>
+</html>

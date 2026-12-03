@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IDC Deploy 사용법</title>
+<style>
+  :root {
+    --fg: var(--vscode-foreground, #d4d4d4);
+    --bg: var(--vscode-editor-background, #1e1e1e);
+    --muted: var(--vscode-descriptionForeground, #9aa0a6);
+    --accent: var(--vscode-textLink-foreground, #4fa6ff);
+    --border: var(--vscode-widget-border, rgba(128,128,128,.35));
+    --code-bg: var(--vscode-textBlockQuote-background, rgba(128,128,128,.14));
+    --badge-bg: var(--vscode-badge-background, #4d4d4d);
+    --badge-fg: var(--vscode-badge-foreground, #fff);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --fg: var(--vscode-foreground, #1f2328);
+      --bg: var(--vscode-editor-background, #ffffff);
+      --muted: var(--vscode-descriptionForeground, #57606a);
+      --accent: var(--vscode-textLink-foreground, #0a66c2);
+      --border: var(--vscode-widget-border, rgba(0,0,0,.14));
+      --code-bg: var(--vscode-textBlockQuote-background, rgba(0,0,0,.05));
+      --badge-bg: var(--vscode-badge-background, #dde3ea);
+      --badge-fg: var(--vscode-badge-foreground, #1f2328);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); }
+  body { font-family: var(--vscode-font-family, -apple-system, sans-serif); color: var(--fg);
+         line-height: 1.65; margin: 0 auto; padding: 0 24px 60px; max-width: 900px; }
+  header { padding: 28px 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h1 .ver { font-size: 13px; color: var(--muted); font-weight: normal; margin-left: 8px; }
+  .lead { color: var(--muted); margin: 0; }
+  h2 { font-size: 18px; margin: 30px 0 10px; padding-top: 14px; border-top: 1px solid var(--border); }
+  h2:first-of-type { border-top: none; }
+  h3 { font-size: 14px; margin: 18px 0 6px; }
+  p, li { font-size: 13.5px; }
+  code { font-family: var(--vscode-editor-font-family, monospace); background: var(--code-bg);
+         padding: 1px 6px; border-radius: 4px; font-size: 12.5px; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+        padding: 12px 14px; overflow-x: auto; font-size: 12.5px; font-family: var(--vscode-editor-font-family, monospace); }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: step; position: relative; padding: 8px 0 8px 42px; margin: 0;
+                border-bottom: 1px dashed var(--border); }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: 8px;
+    width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff;
+    font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px;
+         padding: 1px 6px; font-size: 12px; font-family: monospace; background: var(--code-bg); }
+  .tip { border-left: 3px solid var(--accent); padding: 8px 12px; margin: 12px 0;
+         background: var(--code-bg); border-radius: 0 6px 6px 0; font-size: 13px; }
+  .warn { border-left-color: #e0803a; }
+  a { color: var(--accent); }
+  .toc { columns: 2; font-size: 13px; margin: 8px 0 4px; }
+  @media (max-width: 620px) { .toc { columns: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>IDC Deploy 사용법 <span class="ver">v1.0.6</span></h1>
+  <p class="lead">IDC 서버(SFTP·FTP)의 파일을 VSCode에서 미리보고, 받아 편집하고, 저장하면 자동 업로드하는 사내 전용 확장입니다.</p>
+</header>
+
+<nav class="toc">
+  <a href="#start">① 빠른 시작</a><br/>
+  <a href="#config">② 서버 설정</a><br/>
+  <a href="#mode">③ 업로드 방식</a><br/>
+  <a href="#files">④ 열기 · 다운로드</a><br/>
+  <a href="#edit">⑤ 원격 생성 · 삭제 · 업로드</a><br/>
+  <a href="#safety">⑥ 충돌 방지 · 최신 · 비교</a><br/>
+  <a href="#path">⑦ 경로 · 활동 로그</a><br/>
+  <a href="#ignore">⑧ 제외(ignore)</a><br/>
+  <a href="#faq">⑨ 자주 묻는 것</a>
+</nav>
+
+<h2 id="start">① 빠른 시작</h2>
+<ol class="steps">
+  <li><b>설정 만들기</b> — <span class="kbd">⇧⌘P</span> → <b>"IDC: 설정 파일 생성"</b>. <code>.vscode/idc-deploy.json</code>이 열립니다.</li>
+  <li><b>서버 선택</b> — 왼쪽 <b>IDC 탭</b> 상단 <b>서버 선택</b>, 또는 하단 상태바 <code>IDC: …</code> 클릭.</li>
+  <li><b>열기·편집</b> — 트리에서 파일 클릭 → 미리보기 → <b>"로컬로 다운로드"</b> → 수정 → 저장하면 업로드.</li>
+</ol>
+
+<h2 id="config">② 서버 설정 <code>.vscode/idc-deploy.json</code></h2>
+<pre><code>{
+  "ignore": [".vscode", "*.map"],
+  "uploadMode": "confirm",
+  "servers": [
+    {
+      "name": "IDC-A (운영)",
+      "protocol": "sftp",
+      "host": "10.0.1.10",
+      "port": 22,
+      "username": "company",
+      "remotePath": "/var/www/html",
+      "uploadMode": "confirm",
+      "ignore": ["tmp", "*.bak"],
+      "conflictCheck": true,
+      "checkRemoteOnOpen": true
+    }
+  ]
+}</code></pre>
+<table>
+  <tr><th>파라미터</th><th>필수</th><th>설명</th></tr>
+  <tr><td><code>name</code></td><td>✔</td><td>서버 표시 이름</td></tr>
+  <tr><td><code>protocol</code></td><td>✔</td><td><code>"sftp"</code> / <code>"ftp"</code></td></tr>
+  <tr><td><code>host</code> / <code>username</code></td><td>✔</td><td>서버 주소 / 계정</td></tr>
+  <tr><td><code>remotePath</code></td><td>✔</td><td>원격 루트(워크스페이스 루트에 매핑)</td></tr>
+  <tr><td><code>port</code></td><td></td><td>생략 시 SFTP=22, FTP=21</td></tr>
+  <tr><td><code>privateKeyPath</code></td><td></td><td>SFTP 키 인증용 개인키 경로</td></tr>
+  <tr><td><code>secure</code></td><td></td><td>FTP 전용 TLS(FTPS)</td></tr>
+  <tr><td><code>uploadMode</code>·<code>ignore</code></td><td></td><td>아래 ③·⑧ 참고 (서버별 지정)</td></tr>
+  <tr><td><code>conflictCheck</code>·<code>checkRemoteOnOpen</code>·<code>autoPull</code></td><td></td><td>원격 비교를 <b>서버별</b>로 켜기/끄기 (⑥ 참고)</td></tr>
+</table>
+<p>경로 매핑: 원격 <code>/var/www/html/inc/db.php</code> ↔ 로컬 <code>&lt;워크스페이스&gt;/inc/db.php</code>. 비밀번호는 파일에 넣지 않고 최초 접속 시 입력 → OS 키체인 저장.</p>
+
+<h2 id="mode">③ 저장 시 업로드 방식 <code>uploadMode</code></h2>
+<table>
+  <tr><th>값</th><th>동작</th></tr>
+  <tr><td><code>"auto"</code></td><td>저장하면 <b>바로 업로드</b></td></tr>
+  <tr><td><code>"confirm"</code></td><td>저장 시 <b>확인 후 업로드</b></td></tr>
+  <tr><td><code>"manual"</code></td><td>저장해도 <b>안 올라감</b> (수동 업로드만)</td></tr>
+</table>
+<p>지금 보는 파일의 방식은 <b>우측 하단 상태바</b>에 표시됩니다.</p>
+
+<h2 id="files">④ 열기 · 다운로드</h2>
+<ul>
+  <li><b>클릭</b> → 읽기전용 <b>미리보기</b>(로컬에 안 씀). 탭에 ☁ 뱃지로 구분.</li>
+  <li><b>로컬로 다운로드</b>(미리보기 상단 버튼·우클릭) → 실제 저장 + 편집.</li>
+  <li>트리 <b>우측 상단 ☁⬇ 버튼</b> = <b>서버 전체</b>(remotePath 시작점부터) 다운로드.</li>
+  <li>폴더 <b>우클릭 → "폴더 전체 다운로드"</b> = 그 <b>폴더만</b> 다운로드.</li>
+</ul>
+<div class="tip">폴더/서버 다운로드 시 <b>출력(Output) 로그</b>가 자동으로 뜨며, 스캔·다운로드되는 파일이 실시간으로 찍힙니다. 트리 상단 <b>출력 버튼</b>으로도 열 수 있어요.</div>
+
+<h2 id="edit">⑤ 원격 생성 · 삭제 · 업로드</h2>
+<ul>
+  <li><b>폴더/파일 생성</b> — 폴더 우클릭 또는 트리 상단 <b>새 폴더 / 새 파일</b> 버튼. 하위 경로도 가능(예: <code>assets/img</code>).</li>
+  <li><b>삭제</b> — 파일·폴더 우클릭 → <b>"원격에서 삭제"</b>. <b>항상 확인창</b>이 뜨고, 폴더는 하위 전체가 삭제됩니다(되돌릴 수 없음).</li>
+  <li><b>바이너리 업로드</b> — 로컬 탐색기에서 파일/폴더 우클릭 → <b>"IDC: 원격으로 업로드"</b>. 이미지·exe 등 <b>바이너리도 업로드</b> 가능(여러 개·폴더 재귀 지원).</li>
+</ul>
+
+<h2 id="safety">⑥ 충돌 방지 · 최신 갱신 · 비교</h2>
+<ul>
+  <li><b>덮어쓰기 사고 방지</b> — 업로드 직전 원격을 확인해, 받은 뒤 남이 수정했으면 경고 + <b>비교(diff)</b>.</li>
+  <li><b>오래된 로컬 갱신</b> — 파일을 열 때 원격이 더 최신이면 <b>다시 받기</b> 안내(<code>autoPull</code> 켜면 자동).</li>
+  <li><b>직접 비교</b> — <span class="kbd">⇧⌘P</span> → <b>"IDC: 현재 파일 원격과 비교"</b>. <b>왼쪽=로컬, 오른쪽=원격</b>으로 diff.</li>
+</ul>
+<div class="tip warn"><b>끄기</b> — 워크스페이스 전체는 설정 <code>idcDeploy.conflictCheck</code>·<code>idcDeploy.checkRemoteOnOpen</code>으로, <b>서버별</b>로는 <code>idc-deploy.json</code>의 <b>서버 객체 안</b>에 <code>"checkRemoteOnOpen": false</code> 등을 넣어 끕니다. (서버 설정이 우선)</div>
+
+<h2 id="path">⑦ 경로 · 활동 로그</h2>
+<ul>
+  <li><b>경로 복사</b> — 트리 우클릭/hover 아이콘.</li>
+  <li><b>경로 패널</b> — 트리 상단 "경로 패널 열기(우측)". 선택 파일의 전체 경로를 크게 표시.</li>
+  <li><b>활동 로그</b> — 트리 상단 <b>출력</b> 버튼 또는 "IDC: 활동 로그 보기". 탐색·다운로드·업로드 내역이 기록됩니다.</li>
+</ul>
+
+<h2 id="ignore">⑧ 제외(ignore)</h2>
+<p>트리·업로드·다운로드에서 제외됩니다. 세 곳이 합쳐집니다:</p>
+<ol>
+  <li><b>기본</b>: <code>node_modules</code>, <code>.git</code>, <code>.svn</code>, <code>.hg</code>, <code>.DS_Store</code>, <code>Thumbs.db</code>, <code>.vscode</code>, <code>*.log</code></li>
+  <li><b>워크스페이스 설정</b> <code>idcDeploy.ignore</code> (모든 서버 공통)</li>
+  <li><b>서버별</b> — <code>idc-deploy.json</code>의 <b>각 서버 객체 안</b> <code>ignore</code> (설정 파일 최상위 ignore는 지원 안 함 → 서버 안에만)</li>
+</ol>
+<p>패턴: <code>node_modules</code>(어느 깊이든), <code>*.bak</code>(어느 위치든), <code>logs/**</code>(remotePath 기준 하위 전체).</p>
+<h3>제외 항목 선택 (창)</h3>
+<p>트리 상단의 <b>제외 선택 아이콘</b> 또는 <b>"IDC: 제외 항목 선택 (창)"</b> 명령 → <b>모달 창</b>이 열립니다.</p>
+<ul>
+  <li><b>실제 서버 디렉터리 트리</b>를 폴더별로 펼쳐가며 체크 (폴더 체크 = 하위 전체 제외).</li>
+  <li>자주 쓰는 <b>프리셋</b> 체크박스 + <b>직접 추가</b> 입력.</li>
+  <li>현재 제외 항목은 미리 체크된 상태로 표시 → <b>저장</b> 시 활성 서버 <code>ignore</code>에 반영되고 트리가 갱신됩니다.</li>
+</ul>
+
+<h2 id="faq">⑨ 자주 묻는 것</h2>
+<table>
+  <tr><th>질문</th><th>답</th></tr>
+  <tr><td>로컬 파일을 지우면 원격도 지워지나요?</td><td>아니요. 저장 시 업로드만 합니다. 원격 삭제는 "원격에서 삭제"로만.</td></tr>
+  <tr><td>큰 파일이 안 받아져요.</td><td>전송에는 타임아웃이 없습니다. 데이터가 흐르는 한 계속 진행됩니다.</td></tr>
+  <tr><td>비밀번호는 어디 저장되나요?</td><td>OS 키체인(SecretStorage)에 암호화 저장. 설정 파일엔 안 넣습니다.</td></tr>
+  <tr><td>미리보기에서 편집이 안 돼요.</td><td>미리보기는 읽기전용. "로컬로 다운로드" 후 편집하세요.</td></tr>
+  <tr><td>탐색·재접속이 멈춰요.</td><td>트리 상단 "재접속"을 누르세요. 메타 작업은 20초 후 자동 재시도됩니다.</td></tr>
+</table>
+
+<p style="margin-top:30px; color:var(--muted); font-size:12px;">문제 또는 기능 요청은 담당자에게 알려주세요.</p>
+</body>
+</html>

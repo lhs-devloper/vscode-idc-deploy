@@ -1,0 +1,23 @@
+# 의존성 / 빌드 산출물
+node_modules/
+dist/
+*.vsix
+.vscode-test/
+
+# 패치노트 로컬 DB
+patchnotes/patchnotes.db
+
+# 개인/로컬 서버 설정 (실서버 IP·계정 포함 — 공개 금지)
+.vscode/idc-deploy.json
+
+# 실서버 배포 스크립트 (실도메인·호스트 포함 — 공개 제외)
+deploy/
+
+# Claude Code 로컬 설정/세션
+.claude/
+
+# 내부 메모 · 잡파일
+project.md
+IMG_5543.jpg
+/images/
+.DS_Store

@@ -1,0 +1,411 @@
+{
+  "name": "idc-deploy",
+  "displayName": "IDC Deploy",
+  "description": "사내 IDC 서버(SFTP/FTP) 파일을 받아 수정하고 저장 시 자동 업로드하는 사내용 확장",
+  "version": "1.0.8",
+  "publisher": "company",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lhs-devloper/vscode-idc-deploy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lhs-devloper/vscode-idc-deploy/issues"
+  },
+  "homepage": "https://github.com/lhs-devloper/vscode-idc-deploy#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "idcDeploy.help",
+        "title": "IDC: Help",
+        "icon": "$(question)"
+      },
+      {
+        "command": "idcDeploy.selectServer",
+        "title": "IDC: 서버 선택",
+        "icon": "$(server)"
+      },
+      {
+        "command": "idcDeploy.uploadActiveFile",
+        "title": "IDC: 현재 파일 업로드",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "idcDeploy.setPassword",
+        "title": "IDC: 비밀번호/키 설정"
+      },
+      {
+        "command": "idcDeploy.createFolder",
+        "title": "IDC: 📁 원격 폴더 생성",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "idcDeploy.createFile",
+        "title": "IDC: 📄 원격 파일 생성",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "idcDeploy.deleteRemote",
+        "title": "IDC: 🗑 원격에서 삭제",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "idcDeploy.uploadPath",
+        "title": "IDC: ☁ 원격으로 업로드",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "idcDeploy.selectExclusions",
+        "title": "IDC: 제외 항목 선택 (창)",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "idcDeploy.refreshRemote",
+        "title": "IDC: 원격 새로고침",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "idcDeploy.showLog",
+        "title": "IDC: 활동 로그 보기",
+        "icon": "$(output)"
+      },
+      {
+        "command": "idcDeploy.reconnect",
+        "title": "IDC: 재접속",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "idcDeploy.previewRemoteFile",
+        "title": "IDC: 👁 미리보기 (읽기전용)",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "idcDeploy.downloadRemoteFile",
+        "title": "IDC: ⬇ 로컬로 다운로드 (편집)",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "idcDeploy.downloadFolder",
+        "title": "IDC: 📥 폴더 전체 다운로드",
+        "icon": "$(folder-active)"
+      },
+      {
+        "command": "idcDeploy.downloadServer",
+        "title": "IDC: 접속된 서버 전체 로컬로 다운로드",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "idcDeploy.pullActive",
+        "title": "IDC: 현재 파일 원격 최신 변경 받기",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "idcDeploy.diffWithRemote",
+        "title": "IDC: 현재 파일 원격과 비교",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "idcDeploy.copyRemotePath",
+        "title": "IDC: 📋 경로 복사",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "idcDeploy.showPathView",
+        "title": "IDC: 경로 패널 열기 (우측)",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "idcDeploy.uploadRemoteNode",
+        "title": "IDC: 업로드",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "idcDeploy.checkUpdate",
+        "title": "IDC: 확장 업데이트 확인"
+      },
+      {
+        "command": "idcDeploy.initConfig",
+        "title": "IDC: 설정 파일 생성"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "idcDeploy",
+          "title": "IDC",
+          "icon": "media/idc.svg"
+        }
+      ]
+    },
+    "views": {
+      "idcDeploy": [
+        {
+          "id": "idcDeployRemote",
+          "name": "원격 폴더 구조",
+          "icon": "media/idc.svg"
+        },
+        {
+          "id": "idcDeployHelp",
+          "name": "사용법 · 바로가기",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "idcDeployRemote",
+        "contents": "연결된 IDC가 없습니다.\n[설정 파일 만들기](command:idcDeploy.initConfig)\n서버를 등록한 뒤 선택하세요.\n[서버 선택](command:idcDeploy.selectServer)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "idcDeploy.previewRemoteFile",
+          "when": "false"
+        },
+        {
+          "command": "idcDeploy.downloadRemoteFile",
+          "when": "false"
+        },
+        {
+          "command": "idcDeploy.downloadFolder",
+          "when": "false"
+        },
+        {
+          "command": "idcDeploy.copyRemotePath",
+          "when": "false"
+        },
+        {
+          "command": "idcDeploy.uploadRemoteNode",
+          "when": "false"
+        },
+        {
+          "command": "idcDeploy.deleteRemote",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "idcDeploy.selectExclusions",
+          "when": "view == idcDeployRemote",
+          "group": "navigation"
+        },
+        {
+          "command": "idcDeploy.createFile",
+          "when": "view == idcDeployRemote",
+          "group": "navigation"
+        },
+        {
+          "command": "idcDeploy.createFolder",
+          "when": "view == idcDeployRemote",
+          "group": "navigation"
+        },
+        {
+          "command": "idcDeploy.refreshRemote",
+          "when": "view == idcDeployRemote",
+          "group": "navigation"
+        },
+        {
+          "command": "idcDeploy.reconnect",
+          "when": "view == idcDeployRemote",
+          "group": "navigation"
+        },
+        {
+          "command": "idcDeploy.showLog",
+          "when": "view == idcDeployRemote",
+          "group": "navigation"
+        },
+        {
+          "command": "idcDeploy.showPathView",
+          "when": "view == idcDeployRemote",
+          "group": "navigation"
+        },
+        {
+          "command": "idcDeploy.downloadServer",
+          "when": "view == idcDeployRemote",
+          "group": "navigation"
+        },
+        {
+          "command": "idcDeploy.selectServer",
+          "when": "view == idcDeployRemote",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "idcDeploy.downloadRemoteFile",
+          "when": "view == idcDeployRemote && viewItem == remoteFile",
+          "group": "inline@1"
+        },
+        {
+          "command": "idcDeploy.createFolder",
+          "when": "view == idcDeployRemote && viewItem == remoteDir",
+          "group": "inline@0"
+        },
+        {
+          "command": "idcDeploy.downloadFolder",
+          "when": "view == idcDeployRemote && viewItem == remoteDir",
+          "group": "inline@1"
+        },
+        {
+          "command": "idcDeploy.copyRemotePath",
+          "when": "view == idcDeployRemote && (viewItem == remoteFile || viewItem == remoteDir)",
+          "group": "inline@2"
+        },
+        {
+          "command": "idcDeploy.deleteRemote",
+          "when": "view == idcDeployRemote && (viewItem == remoteFile || viewItem == remoteDir)",
+          "group": "inline@3"
+        },
+        {
+          "command": "idcDeploy.previewRemoteFile",
+          "when": "view == idcDeployRemote && viewItem == remoteFile",
+          "group": "1_open@1"
+        },
+        {
+          "command": "idcDeploy.downloadRemoteFile",
+          "when": "view == idcDeployRemote && viewItem == remoteFile",
+          "group": "1_open@2"
+        },
+        {
+          "command": "idcDeploy.createFolder",
+          "when": "view == idcDeployRemote && viewItem == remoteDir",
+          "group": "1_open@0"
+        },
+        {
+          "command": "idcDeploy.createFile",
+          "when": "view == idcDeployRemote && viewItem == remoteDir",
+          "group": "1_open@1"
+        },
+        {
+          "command": "idcDeploy.downloadFolder",
+          "when": "view == idcDeployRemote && viewItem == remoteDir",
+          "group": "1_open@2"
+        },
+        {
+          "command": "idcDeploy.copyRemotePath",
+          "when": "view == idcDeployRemote && (viewItem == remoteFile || viewItem == remoteDir)",
+          "group": "2_copy"
+        },
+        {
+          "command": "idcDeploy.deleteRemote",
+          "when": "view == idcDeployRemote && (viewItem == remoteFile || viewItem == remoteDir)",
+          "group": "9_danger"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "idcDeploy.downloadRemoteFile",
+          "when": "resourceScheme == idcview",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "idcDeploy.uploadPath",
+          "when": "resourceScheme == file",
+          "group": "idcDeploy@1"
+        }
+      ]
+    },
+    "colors": [
+      {
+        "id": "idcDeploy.remoteForeground",
+        "description": "IDC 원격 미리보기 파일 라벨 색상",
+        "defaults": {
+          "dark": "#4fa6ff",
+          "light": "#0a66c2",
+          "highContrast": "#4fa6ff",
+          "highContrastLight": "#0a66c2"
+        }
+      }
+    ],
+    "configuration": {
+      "title": "IDC Deploy",
+      "properties": {
+        "idcDeploy.updateUrl": {
+          "type": "string",
+          "default": "",
+          "description": "자동 업데이트용 최신 버전 정보(JSON) URL. 예: 사내 파일서버 또는 GitHub Release의 latest.json"
+        },
+        "idcDeploy.uploadOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "파일 저장 시 활성 서버로 자동 업로드"
+        },
+        "idcDeploy.confirmUpload": {
+          "type": "boolean",
+          "default": false,
+          "description": "업로드 전마다 확인창 표시 (기본 꺼짐 — 켜면 저장할 때마다 물어봄)"
+        },
+        "idcDeploy.ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "모든 서버에 적용할 제외 glob 패턴. node_modules/.git/*.log 등은 기본 제외됩니다. 예: [\"tmp\", \"*.bak\", \"cache/**\"]"
+        },
+        "idcDeploy.conflictCheck": {
+          "type": "boolean",
+          "default": true,
+          "description": "업로드 전에 원격이 그 사이 변경됐는지 확인해 덮어쓰기 사고를 방지. 서버별로 idc-deploy.json의 conflictCheck로 덮어쓸 수 있음"
+        },
+        "idcDeploy.checkRemoteOnOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "파일을 열거나 전환할 때 원격에 더 최신 버전이 있는지 확인. 서버별로 idc-deploy.json의 checkRemoteOnOpen으로 덮어쓸 수 있음"
+        },
+        "idcDeploy.autoPull": {
+          "type": "boolean",
+          "default": false,
+          "description": "원격이 더 최신이고 로컬에 변경이 없으면 자동으로 다시 다운로드. 서버별로 idc-deploy.json의 autoPull로 덮어쓸 수 있음"
+        },
+        "idcDeploy.downloadConcurrency": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 16,
+          "description": "폴더/서버 전체 다운로드 시 동시에 받을 파일 수(전용 연결 개수). 서버 동시접속 제한이 있으면 낮추세요."
+        },
+        "idcDeploy.uploadConcurrency": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 16,
+          "description": "폴더/다중 파일 업로드 시 동시에 올릴 파일 수(전용 연결 개수). 서버 동시접속 제한이 있으면 낮추세요."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.js --production",
+    "watch": "node esbuild.js --watch",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "basic-ftp": "^5.0.5",
+    "minimatch": "^9.0.9",
+    "ssh2-sftp-client": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/ssh2-sftp-client": "^9.0.4",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.24.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0"
+  }
+}
