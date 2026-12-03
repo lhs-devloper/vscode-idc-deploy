@@ -2,7 +2,7 @@
   "name": "idc-deploy",
   "displayName": "IDC Deploy",
   "description": "IDC 서버를 VSCode에 연결 — 원격 서버(SFTP/FTP) 파일을 탐색·미리보기·편집하고 저장 시 자동 업로드. Connect VS Code to remote servers over SFTP/FTP with upload on save.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "lhs-developer",
   "icon": "media/icon.png",
   "license": "MIT",

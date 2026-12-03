@@ -174,7 +174,7 @@ VSCode에서 이 폴더를 열고 **F5** → "Run Extension" 으로 디버그 �
 npm run package     # → idc-deploy-<버전>.vsix
 ```
 - 설치: VSCode → Extensions → `...` → **Install from VSIX**, 또는
-  `code --install-extension idc-deploy-1.0.1.vsix`
+  `code --install-extension idc-deploy-1.0.2.vsix`
 
 ### 자동 업데이트
 

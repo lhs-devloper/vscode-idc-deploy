@@ -266,12 +266,13 @@ export function activate(ctx: vscode.ExtensionContext): void {
       }
     }),
 
-    vscode.commands.registerCommand("idcDeploy.downloadRemoteFile", async (arg?: RemoteNode) => {
+    vscode.commands.registerCommand("idcDeploy.downloadRemoteFile", async (arg?: RemoteNode | vscode.Uri) => {
       try {
-        // 트리에서 호출되면 node, 미리보기 에디터에서 호출되면 활성 문서 URI로부터 복원
-        let node = arg;
+        // 트리에서 호출되면 node, 미리보기 에디터에서 호출되면 활성 문서 URI로부터 복원.
+        // editor/title 메뉴는 인자로 문서 URI를 넘기므로 Uri 도 처리한다.
+        let node = arg instanceof RemoteNode ? arg : undefined;
         if (!node) {
-          const uri = vscode.window.activeTextEditor?.document.uri;
+          const uri = arg instanceof vscode.Uri ? arg : vscode.window.activeTextEditor?.document.uri;
           if (uri?.scheme === PREVIEW_SCHEME) {
             const { remotePath } = parsePreviewUri(uri);
             const name = remotePath.split("/").pop() ?? remotePath;
