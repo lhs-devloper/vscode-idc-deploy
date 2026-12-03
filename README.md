@@ -1,6 +1,13 @@
-# IDC Deploy (사내용 VSCode 확장)
+# IDC Deploy — IDC 서버 VSCode 연결 (SFTP/FTP)
 
-IDC 서버(SFTP/FTP)의 파일을 VSCode에서 **미리보고, 로컬로 받아 편집하고, 저장하면 자동 업로드**하는 사내 전용 확장입니다.
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/lhs-developer.idc-deploy?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=lhs-developer.idc-deploy)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/lhs-developer.idc-deploy)](https://marketplace.visualstudio.com/items?itemName=lhs-developer.idc-deploy)
+
+> 📦 설치: **[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=lhs-developer.idc-deploy)** · `code --install-extension lhs-developer.idc-deploy`
+>
+> 🌐 홈페이지·사용 가이드: **[IDC 서버 VSCode 연결 가이드](https://vscode.lhs-devloper.com/docs/help.html)** · [구조 한눈에](https://vscode.lhs-devloper.com/docs/overview.html) · [패치노트 / 최신 .vsix](https://vscode.lhs-devloper.com/)
+
+IDC 서버(SFTP/FTP)의 파일을 VSCode에서 **미리보고, 로컬로 받아 편집하고, 저장하면 자동 업로드**하는 VSCode 확장입니다. SFTP/FTP로 접속하는 어떤 서버(IDC, 호스팅, VPS 등)에서도 사용할 수 있습니다.
 
 - ✅ SFTP / FTP 지원, 서버마다 프로토콜·경로 다르게 설정 (여러 서버 등록 후 전환)
 - ✅ 전용 **IDC 사이드탭**에서 원격 폴더 구조 탐색 (연결 풀로 빠른 탐색)
@@ -9,11 +16,11 @@ IDC 서버(SFTP/FTP)의 파일을 VSCode에서 **미리보고, 로컬로 받아 
 - ✅ **덮어쓰기 충돌 감지** + 원격↔로컬 diff, **오래된 로컬 자동 갱신**
 - ✅ 폴더·서버 전체 다운로드, 경로 복사, 우측 경로 패널
 - ✅ 비밀번호는 OS 키체인(SecretStorage)에 암호화 저장 — 설정 파일에 평문 금지
-- ✅ `ignore` 제외 규칙, 사내 서버/GitHub Release 기반 자동 업데이트
+- ✅ `ignore` 제외 규칙, 자체 서버/GitHub Release 기반 자동 업데이트
 
 > 전체 사용 가이드: 확장 안에서 **`IDC: Help`** 실행, 또는 `docs/help.html`(웹).
 
-> 원래 사내 IDC 운영용으로 만들었고, 누구나 쓸 수 있도록 **공개 릴리스**합니다(MIT). 서버 정보는 각자 `.vscode/idc-deploy.json`에 설정하세요 — 저장소에는 실제 서버 정보가 포함되지 않습니다.
+> 누구나 쓸 수 있는 **오픈소스(MIT)** 입니다. 서버 정보는 각자 `.vscode/idc-deploy.json`에 설정하세요 — 저장소에는 실제 서버 정보가 포함되지 않습니다.
 
 ---
 
@@ -50,7 +57,7 @@ VSCode에서 이 폴더를 열고 **F5** → "Run Extension" 으로 디버그 �
       "protocol": "sftp",
       "host": "10.0.1.10",
       "port": 22,
-      "username": "company",
+      "username": "deploy",
       "remotePath": "/var/www/html",
       "uploadMode": "confirm",
       "ignore": [".vscode", "*.map", "tmp", "*.bak"]
@@ -161,24 +168,24 @@ VSCode에서 이 폴더를 열고 **F5** → "Run Extension" 으로 디버그 �
 
 > `conflictCheck`·`checkRemoteOnOpen`·`autoPull`은 `idc-deploy.json`의 서버별 값으로 덮어쓸 수 있습니다.
 
-## 10. 배포 (사내 20명)
+## 10. 패키징 · 배포
 
 ```bash
 npm run package     # → idc-deploy-<버전>.vsix
 ```
 - 설치: VSCode → Extensions → `...` → **Install from VSIX**, 또는
-  `code --install-extension idc-deploy-1.0.8.vsix`
+  `code --install-extension idc-deploy-1.0.1.vsix`
 
 ### 자동 업데이트
 
 확장은 시작 시 `idcDeploy.updateUrl`(JSON)을 조회해 새 버전이면 알림 → 원클릭 설치합니다.
 
-1. **`latest.json`** 을 사내 URL에 둠:
+1. **`latest.json`** 을 접근 가능한 URL(자체 서버, GitHub Release 등)에 둠:
    ```json
-   { "version": "1.0.1", "url": "https://내부서버/ext/idc-deploy-1.0.1.vsix", "notes": "변경 요약" }
+   { "version": "1.0.1", "url": "https://example.com/ext/idc-deploy-1.0.1.vsix", "notes": "변경 요약" }
    ```
 2. 해당 `url` 위치에 새 `.vsix` 업로드.
-3. 동료 `settings.json`에 `{ "idcDeploy.updateUrl": "https://내부서버/ext/latest.json" }` (또는 `package.json` 기본값에 심어 배포).
+3. 사용자 `settings.json`에 `{ "idcDeploy.updateUrl": "https://example.com/ext/latest.json" }` (또는 `package.json` 기본값에 심어 배포).
 
 새 버전 릴리스: `package.json` version 올림 → `npm run package` → vsix + latest.json 업로드.
 

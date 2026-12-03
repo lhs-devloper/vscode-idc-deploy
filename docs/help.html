@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>IDC Deploy 사용 가이드</title>
+<title>IDC 서버 VSCode 연결 — SFTP·FTP 원격 편집, 저장 시 자동 업로드 | IDC Deploy</title>
+<meta name="description" content="IDC Deploy로 IDC 서버(SFTP·FTP)를 VSCode에 연결해 원격 파일을 미리보고, 편집하고, 저장하면 바로 업로드하세요. 설정 방법과 사용 가이드." />
+<link rel="canonical" href="https://vscode.lhs-devloper.com/docs/help.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="IDC Deploy" />
+<meta property="og:title" content="IDC 서버 VSCode 연결 — SFTP·FTP 원격 편집, 저장 시 자동 업로드 | IDC Deploy" />
+<meta property="og:description" content="IDC Deploy로 IDC 서버(SFTP·FTP)를 VSCode에 연결해 원격 파일을 미리보고, 편집하고, 저장하면 바로 업로드하세요. 설정 방법과 사용 가이드." />
+<meta property="og:url" content="https://vscode.lhs-devloper.com/docs/help.html" />
+<meta property="og:image" content="https://vscode.lhs-devloper.com/images/1.0.0.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
   :root {
     --bg: #fbfbfd; --surface: #f2f4f8; --surface-2: #e9edf4; --line: #e3e7ee;
@@ -11,7 +22,7 @@
     --accent: #2f5fe0; --accent-soft: #eaeffd;
     --step-bg: #10203a; --step-ink: #ffffff;
     --sidebar-w: 250px; --maxw: 700px;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
@@ -129,7 +140,7 @@
 <div class="layout">
 
   <aside class="side">
-    <div class="brand"><b>IDC Deploy</b><span>사용 가이드 · v1.0.8</span></div>
+    <div class="brand"><b>IDC Deploy</b><span>사용 가이드 · v1.0.1</span></div>
     <button class="theme-toggle" id="theme-toggle" type="button">
       <span class="ico">☾</span><span class="txt">다크</span>
     </button>
@@ -155,9 +166,10 @@
   <main class="main"><div class="wrap">
 
     <header>
-      <span class="kick">사내 VSCode 확장</span>
-      <h1>IDC Deploy 사용 가이드</h1>
-      <p class="lead">IDC 서버(SFTP·FTP)의 파일을 VSCode에서 받아 보고, 편집·저장하면 자동으로 올려주는 사내 전용 확장입니다. 다운로드 없이 미리보고, 필요할 때만 로컬로 받아 편집합니다.</p>
+      <span class="kick">VSCode 확장 · SFTP/FTP 원격 배포</span>
+      <h1>IDC 서버 VSCode 연결 — IDC Deploy 사용 가이드</h1>
+      <p class="lead">IDC 서버(SFTP·FTP)의 파일을 VSCode에서 받아 보고, 편집·저장하면 자동으로 올려주는 확장입니다. 다운로드 없이 미리보고, 필요할 때만 로컬로 받아 편집합니다.</p>
+      <p class="lead">설치: <a href="https://marketplace.visualstudio.com/items?itemName=lhs-developer.idc-deploy" target="_blank" rel="noopener"><strong>VS Code Marketplace — IDC Deploy</strong></a> (VSCode 확장 탭에서 “IDC Deploy” 검색) 또는 명령어 <code>code --install-extension lhs-developer.idc-deploy</code></p>
     </header>
     <div class="rule"></div>
 
@@ -182,7 +194,7 @@
       "protocol": "sftp",
       "host": "10.0.1.10",
       "port": 22,
-      "username": "company",
+      "username": "deploy",
       "remotePath": "/var/www/html",
       "uploadMode": "confirm",
       "ignore": ["tmp", "*.bak"]
@@ -197,7 +209,7 @@
           <tr><td><code>name</code></td><td>✔</td><td><code>"IDC-A (운영)"</code></td><td>서버 표시 이름. “서버 선택” 목록과 상태바에 나옵니다.</td></tr>
           <tr><td><code>protocol</code></td><td>✔</td><td><code>"sftp"</code> · <code>"ftp"</code></td><td>접속 프로토콜.</td></tr>
           <tr><td><code>host</code></td><td>✔</td><td><code>"10.0.1.10"</code></td><td>서버 IP 또는 도메인.</td></tr>
-          <tr><td><code>username</code></td><td>✔</td><td><code>"company"</code></td><td>접속 계정. 비밀번호는 최초 접속 시 입력 → 키체인 저장.</td></tr>
+          <tr><td><code>username</code></td><td>✔</td><td><code>"deploy"</code></td><td>접속 계정. 비밀번호는 최초 접속 시 입력 → 키체인 저장.</td></tr>
           <tr><td><code>remotePath</code></td><td>✔</td><td><code>"/var/www/html"</code></td><td>원격 루트 경로. 이 경로가 로컬 워크스페이스 루트에 대응됩니다.</td></tr>
           <tr><td><code>port</code></td><td></td><td><code>22</code> / <code>21</code></td><td>포트. 생략 시 SFTP=22, FTP=21.</td></tr>
           <tr><td><code>uploadMode</code></td><td></td><td><code>"auto"</code>·<code>"confirm"</code>·<code>"manual"</code></td><td>저장 시 업로드 방식(③ 참고). 생략 시 파일 기본값을 따름.</td></tr>
@@ -221,8 +233,8 @@
       <h3>여러 서버 등록</h3>
       <p><code>servers</code> 배열에 객체를 더 넣으면 됩니다. 등록 후 <b>“IDC: 서버 선택”</b>에서 전환할 수 있습니다.</p>
       <div class="code"><pre>"servers": [
-  { "name": "IDC-A (운영)",  "protocol": "sftp", "host": "10.0.1.10", "username": "company", "remotePath": "/var/www/html", "uploadMode": "confirm" },
-  { "name": "IDC-B (개발)",  "protocol": "ftp",  "host": "10.0.2.20", "username": "company", "remotePath": "/home/www",     "uploadMode": "auto" }
+  { "name": "IDC-A (운영)",  "protocol": "sftp", "host": "10.0.1.10", "username": "deploy", "remotePath": "/var/www/html", "uploadMode": "confirm" },
+  { "name": "IDC-B (개발)",  "protocol": "ftp",  "host": "10.0.2.20", "username": "deploy", "remotePath": "/home/www",     "uploadMode": "auto" }
 ]</pre></div>
 
       <h3>경로 매핑</h3>
@@ -312,7 +324,7 @@
       </table></div>
     </section>
 
-    <div class="foot">IDC Deploy · 사내 배포 도구 · 문제 또는 기능 요청은 담당자에게 알려주세요.</div>
+    <div class="foot">IDC Deploy · MIT License · 문제 또는 기능 요청은 <a href="https://github.com/lhs-devloper/vscode-idc-deploy/issues">GitHub Issues</a>에 남겨주세요.</div>
 
   </div></main>
 </div>

@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>IDC Deploy — 구조 한눈에</title>
+<title>IDC Deploy 구조 한눈에 — VSCode SFTP·FTP 연결과 자동 업로드 흐름</title>
+<meta name="description" content="VSCode에서 IDC 서버(SFTP·FTP)에 연결해 미리보기·다운로드·저장 시 업로드·충돌 감지가 어떻게 동작하는지 구조와 흐름을 한눈에 정리했습니다." />
+<link rel="canonical" href="https://vscode.lhs-devloper.com/docs/overview.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="IDC Deploy" />
+<meta property="og:title" content="IDC Deploy 구조 한눈에 — VSCode SFTP·FTP 연결과 자동 업로드 흐름" />
+<meta property="og:description" content="VSCode에서 IDC 서버(SFTP·FTP)에 연결해 미리보기·다운로드·저장 시 업로드·충돌 감지가 어떻게 동작하는지 구조와 흐름을 한눈에 정리했습니다." />
+<meta property="og:url" content="https://vscode.lhs-devloper.com/docs/overview.html" />
+<meta property="og:image" content="https://vscode.lhs-devloper.com/images/1.0.0.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
   :root {
     --bg:#f7f8fb; --surface:#ffffff; --surface-2:#eef2f7; --line:#dfe5ee;
@@ -12,7 +23,7 @@
     --local:#1a7f4b; --local-soft:#e4f6ec;
     --remote:#a5561b; --remote-soft:#fbeee1;
     --warn:#9a6a00; --shadow:0 16px 40px rgba(16,32,58,.08);
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    --sans:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     --maxw:1120px;
   }
@@ -236,7 +247,7 @@
 
   <header class="hero">
     <div>
-      <div class="kick">사내 VSCode 확장 · 구조 요약</div>
+      <div class="kick">VSCode 확장 · 구조 요약</div>
       <h1>IDC Deploy — 한눈에 보기</h1>
       <p class="lead">IDC 서버(SFTP·FTP)의 파일을 VSCode에서 미리보고, 받아 편집하고, 저장하면 올려주는 확장. 아래는 전체 구조·흐름·기능 정리입니다.</p>
     </div>
@@ -498,7 +509,7 @@
     </div>
   </div>
 
-  <div class="foot"><span>IDC Deploy v1.0.8 · 구조 요약</span><a href="help.html">자세한 사용법 보기</a></div>
+  <div class="foot"><span>IDC Deploy v1.0.1 · 구조 요약</span><a href="help.html">자세한 사용법 보기</a></div>
 </div>
 
 <script>

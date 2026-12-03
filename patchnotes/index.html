@@ -3,14 +3,27 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>IDC Deploy — 패치노트 관리</title>
+<title>IDC Deploy — VSCode에서 IDC 서버 연결 (SFTP·FTP) 확장 · 패치노트</title>
+<meta name="description" content="IDC Deploy는 원격 서버(SFTP·FTP)를 VSCode에 연결해 원격 파일을 탐색·미리보기·편집하고 저장 시 자동 업로드하는 무료 오픈소스(MIT) 확장입니다. 버전별 변경 이력과 최신 .vsix 다운로드." />
+<link rel="canonical" href="https://vscode.lhs-devloper.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="IDC Deploy" />
+<meta property="og:title" content="IDC Deploy — VSCode에서 IDC 서버 연결 (SFTP·FTP) 확장 · 패치노트" />
+<meta property="og:description" content="IDC Deploy는 원격 서버(SFTP·FTP)를 VSCode에 연결해 원격 파일을 탐색·미리보기·편집하고 저장 시 자동 업로드하는 무료 오픈소스(MIT) 확장입니다. 버전별 변경 이력과 최신 .vsix 다운로드." />
+<meta property="og:url" content="https://vscode.lhs-devloper.com/" />
+<meta property="og:image" content="https://vscode.lhs-devloper.com/images/1.0.0.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="/images/icon.png" />
+<link rel="apple-touch-icon" href="/images/icon.png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
   :root{
     --bg:#f7f8fb; --surface:#ffffff; --surface-2:#eef2f7; --line:#dfe5ee;
     --ink:#10203a; --ink-soft:#253348; --muted:#657184; --accent:#2f5fe0; --accent-soft:#e8eefe;
     --feature:#2f5fe0; --improve:#1a7f4b; --fix:#a5561b; --other:#657184;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --sans:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   }
   @media (prefers-color-scheme: dark){:root{
     --bg:#0e131a; --surface:#171e28; --surface-2:#202836; --line:#2a3444;
@@ -20,13 +33,25 @@
   :root[data-theme="light"]{--bg:#f7f8fb;--surface:#fff;--surface-2:#eef2f7;--line:#dfe5ee;--ink:#10203a;--ink-soft:#253348;--muted:#657184;--accent:#2f5fe0;--accent-soft:#e8eefe;--feature:#2f5fe0;--improve:#1a7f4b;--fix:#a5561b;--other:#657184;}
   :root[data-theme="dark"]{--bg:#0e131a;--surface:#171e28;--surface-2:#202836;--line:#2a3444;--ink:#e7edf5;--ink-soft:#c3cdda;--muted:#93a0b2;--accent:#6f9bff;--accent-soft:rgba(111,155,255,.14);--feature:#6f9bff;--improve:#58c896;--fix:#e0a35e;--other:#93a0b2;}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
   .wrap{max-width:820px;margin:0 auto;padding:36px 22px 90px}
-  header{display:flex;align-items:flex-end;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  /* ===== 헤더: PC 기본 레이아웃 =====
+     [브랜드 ............ 최신버전  구조 가이드 테마]
+     [소개 문장 ...........................................]
+     [연결 방법 카드        ][GitHub 카드                  ] */
+  header{display:grid;grid-template-columns:1fr auto auto;
+    grid-template-areas:"brand dl nav" "intro intro intro" "links links links";
+    column-gap:10px;align-items:center;margin-bottom:26px}
+  .brand{grid-area:brand;min-width:0;display:flex;align-items:center;gap:14px}
+  .brand-txt{min-width:0}
+  .logo{flex:none;width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px rgba(16,32,58,.22)}
+  #latestDl{grid-area:dl} .sp{grid-area:nav} .intro{grid-area:intro;margin-top:14px} .intro-links{grid-area:links}
   .kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
-  h1{font-size:28px;margin:6px 0 2px;letter-spacing:-.02em;font-weight:800}
+  h1{font-size:30px;margin:6px 0 2px;letter-spacing:-.02em;font-weight:800}
   .sub{color:var(--muted);font-size:13px;margin:0}
-  .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .intro{font-size:13.5px;line-height:1.7;max-width:680px}
+  .sp{display:flex;gap:6px;align-items:center}
+  .navlink svg,.dl-latest svg{width:15px;height:15px;flex:none}
   button{font:inherit;font-size:13px;cursor:pointer;border:none;border-radius:8px;padding:8px 14px;
     background:var(--accent);color:#fff}
   button:hover{filter:brightness(1.06)}
@@ -34,14 +59,33 @@
   button.sec:hover{background:var(--surface-2)}
   button.danger{background:transparent;color:#e5534b;border:1px solid var(--line);padding:5px 10px;font-size:12px}
   button.small{padding:5px 10px;font-size:12px}
-  a.navlink{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);
-    border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:12px}
-  a.navlink:hover{background:var(--surface-2)}
-  a.dl-latest{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;font-weight:700;
-    color:#fff;background:var(--accent);border-radius:8px;padding:8px 14px;white-space:nowrap;
+  .navlink{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;text-decoration:none;color:var(--ink);
+    border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:0 11px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .navlink:hover{background:var(--surface-2);filter:none}
+  a.dl-latest{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;text-decoration:none;font-size:13px;font-weight:700;
+    color:#fff;background:var(--accent);border-radius:9px;padding:0 14px;white-space:nowrap;
     box-shadow:0 2px 8px rgba(47,95,224,.28)}
   a.dl-latest:hover{filter:brightness(1.06)}
-  a.dl-latest .v{font-family:var(--mono);font-size:12px;opacity:.9}
+  a.dl-latest .v{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.2);border-radius:5px;padding:1px 6px}
+
+  /* 소개 아래 링크 카드 (연결 방법 / GitHub) */
+  .intro-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .ilink{--c:var(--accent);flex:1 1 260px;display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);
+    border:1px solid var(--line);border-radius:11px;padding:10px 14px;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,var(--surface)),var(--surface));
+    transition:border-color .15s,transform .15s,box-shadow .15s}
+  .ilink:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line));transform:translateY(-1px);
+    box-shadow:0 4px 14px color-mix(in srgb,var(--c) 18%,transparent)}
+  .ilink.gh{--c:var(--ink)}
+  .ilink.mp{--c:#0a7cc4}
+  .ilink-ico{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+  .ilink-ico svg{width:18px;height:18px}
+  .ilink-txt{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+  .ilink-txt b{font-size:13.5px;font-weight:700}
+  .ilink-txt small{font-size:12px;color:var(--muted)}
+  .ilink-arrow{margin-left:auto;color:var(--c);font-weight:700;transition:transform .15s}
+  .ilink:hover .ilink-arrow{transform:translateX(2px)}
 
   /* form card */
   .form{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px;margin-bottom:22px;display:none}
@@ -69,27 +113,161 @@
   .dl:hover{filter:brightness(1.05)}
   .note h3{margin:10px 0 4px;font-size:16px}
   .note p{margin:0;color:var(--ink-soft);font-size:13.5px;white-space:pre-wrap}
+  /* 본문 섹션 카드: "[제목]" + "• 항목" 형식을 해석해 렌더링 */
+  .secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+  .sec-card{--c:var(--accent);position:relative;border:1px solid var(--line);border-radius:11px;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,var(--surface)),var(--surface) 70%);
+    padding:12px 14px 12px;overflow:hidden}
+  .sec-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);opacity:.85}
+  .sec-card.wide{grid-column:1 / -1}
+  .sec-head{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+  .sec-ico{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+    color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+  .sec-ico svg{width:16px;height:16px}
+  .sec-title{font-size:13.5px;font-weight:750;letter-spacing:-.01em;color:var(--ink)}
+  .sec-count{margin-left:auto;font-size:11px;font-family:var(--mono);color:var(--c);
+    background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:999px;padding:1px 8px;font-weight:700}
+  .sec-card ul{list-style:none;margin:0;padding:0}
+  .sec-card li{position:relative;padding:3px 0 3px 16px;font-size:13.2px;line-height:1.55;color:var(--ink-soft)}
+  .sec-card li::before{content:"";position:absolute;left:3px;top:.78em;width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.75}
+  .sec-card li code,.note p code{white-space:nowrap;overflow-wrap:normal;font-family:var(--mono);font-size:11.5px;padding:0 5px;border-radius:4px;
+    background:var(--surface-2);color:var(--ink)}
+  .sec-c-conn{--c:#2f7de0} .sec-c-edit{--c:#7a5ae0} .sec-c-safe{--c:#1a9a63}
+  .sec-c-xfer{--c:#e07a2f} .sec-c-etc{--c:#c0458f} .sec-c-def{--c:var(--accent)}
+  :root[data-theme="dark"] .sec-c-conn{--c:#6fa8ff} :root[data-theme="dark"] .sec-c-edit{--c:#a58cff}
+  :root[data-theme="dark"] .sec-c-safe{--c:#58c896} :root[data-theme="dark"] .sec-c-xfer{--c:#f0a35e}
+  :root[data-theme="dark"] .sec-c-etc{--c:#e77cbc}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sec-c-conn{--c:#6fa8ff}
+    :root:not([data-theme="light"]) .sec-c-edit{--c:#a58cff} :root:not([data-theme="light"]) .sec-c-safe{--c:#58c896}
+    :root:not([data-theme="light"]) .sec-c-xfer{--c:#f0a35e} :root:not([data-theme="light"]) .sec-c-etc{--c:#e77cbc}}
+  @media(max-width:620px){.secs{grid-template-columns:1fr}}
   .note .shot{display:block;max-width:100%;margin-top:12px;border:1px solid var(--line);border-radius:10px}
   .note .shotlink:hover .shot{border-color:var(--accent)}
   .empty{color:var(--muted);text-align:center;padding:40px;border:1px dashed var(--line);border-radius:12px}
   .toggle{display:inline-flex;align-items:center;gap:6px}
   @media(max-width:620px){.grid{grid-template-columns:1fr}}
+
+  /* ===== 모바일 레이아웃 (≤ 640px) =====
+     [브랜드 .............. 아이콘 버튼 3개]
+     [소개 문장                        ]
+     [연결 방법 카드                    ]
+     [GitHub 카드                      ]
+     [===== 최신 버전 다운로드 (전체폭) =====] */
+  @media (max-width:640px){
+    .wrap{padding:20px 14px 64px}
+    header{grid-template-columns:1fr auto;grid-template-areas:"brand nav" "intro intro" "links links" "dl dl";
+      align-items:start;margin-bottom:18px}
+    .kick{font-size:11px}
+    h1{font-size:24px;margin-top:4px}
+    .brand{gap:11px}
+    .logo{width:44px;height:44px;border-radius:11px}
+    .sub{font-size:12.5px}
+    .intro{font-size:13px;line-height:1.65;margin-top:12px}
+    /* 바로가기: 아이콘만 (글자 숨김) */
+    .sp{gap:5px;padding-top:2px}
+    .navlink{width:36px;height:36px;padding:0;border-radius:10px}
+    .navlink .lbl{display:none}
+    .navlink svg{width:17px;height:17px}
+    /* 링크 카드: 세로로 쌓고 촘촘하게 */
+    .intro-links{flex-direction:column;gap:8px;margin-top:12px}
+    .ilink{flex:none;padding:9px 12px;border-radius:10px}
+    .ilink-ico{width:32px;height:32px}
+    .ilink-txt b{font-size:13px} .ilink-txt small{font-size:11.5px}
+    /* 최신 버전: 전체폭 큰 버튼 */
+    a.dl-latest{width:100%;height:46px;margin-top:12px;font-size:14.5px;border-radius:11px}
+    /* 패치노트 카드 */
+    .note{padding:14px 13px;border-radius:12px}
+    .note .top{gap:7px}
+    .dl{padding:4px 9px;font-size:11.5px}
+    .note h3{font-size:15.5px;margin:10px 0 2px;line-height:1.4}
+    .secs{grid-template-columns:1fr;gap:8px;margin-top:10px}
+    .sec-card{padding:11px 12px 9px;border-radius:10px}
+    .sec-card.wide{grid-column:auto}
+    .sec-ico{width:26px;height:26px;border-radius:7px}
+    .sec-title{font-size:13.5px}
+    .sec-card li{font-size:13px;padding:2.5px 0 2.5px 15px}
+    .sec-card li code{font-size:11px}
+    .note .shot{border-radius:8px;margin-top:10px}
+  }
+  /* 아주 좁은 화면(≤ 360px): 다운로드 버튼 글자만 */
+  @media (max-width:360px){ .note .top .date{font-size:11px} .dl{font-size:0;padding:5px 8px} .dl::before{content:"⬇";font-size:13px} }
+
+  /* ===== PC 전체 화면 (≥ 1200px): 왼쪽 고정 사이드바 + 오른쪽 패치노트 =====
+     [사이드바 340px ][ 패치노트 목록                         ]
+     | 브랜드          | v1.0.0 카드 (섹션 2열)                 |
+     | 바로가기 버튼   |                                       |
+     | 소개            |                                       |
+     | 링크 카드 ×2    |                                       |
+     | 최신 버전 버튼  |                                       | */
+  @media (min-width:1200px){
+    .wrap{max-width:1320px;padding:48px 40px 100px;display:grid;grid-template-columns:340px minmax(0,1fr);
+      column-gap:44px;align-items:start}
+    header{position:sticky;top:40px;margin:0;grid-template-columns:1fr;
+      grid-template-areas:"brand" "nav" "intro" "links" "dl";align-items:start;
+      padding:24px 22px;border:1px solid var(--line);border-radius:16px;
+      background:linear-gradient(180deg,var(--accent-soft),var(--surface) 160px)}
+    h1{font-size:32px}
+    .logo{width:64px;height:64px;border-radius:16px}
+    .sp{margin-top:16px;flex-wrap:wrap}
+    .sp .navlink{flex:1 1 auto}
+    .intro{margin-top:16px;font-size:13.5px}
+    .intro-links{flex-direction:column;gap:8px;margin-top:16px}
+    .ilink{flex:none}
+    a.dl-latest{width:100%;height:46px;margin-top:16px;font-size:14.5px;border-radius:11px}
+    #list .note{padding:22px 24px;border-radius:16px}
+    #list .note h3{font-size:19px;margin:12px 0 4px}
+    #list .secs{gap:12px;margin-top:16px}
+    #list .sec-card{padding:14px 16px}
+    #list .sec-card li{font-size:13.6px}
+  }
+  /* 초광폭 (≥ 1600px): 사이드바·본문 여유 확대 */
+  @media (min-width:1600px){
+    .wrap{max-width:1480px;grid-template-columns:360px minmax(0,1fr);column-gap:56px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <div class="kick">IDC Deploy</div>
-      <h1>패치노트</h1>
-      <p class="sub">버전별 변경 이력</p>
+    <div class="brand">
+      <img class="logo" src="/images/icon.png" alt="IDC Deploy 아이콘" width="56" height="56" />
+      <div class="brand-txt">
+        <div class="kick">IDC Deploy</div>
+        <h1>패치노트</h1>
+        <p class="sub">버전별 변경 이력</p>
+      </div>
     </div>
-    <div class="sp">
-      <a class="dl-latest" id="latestDl" href="#" style="display:none" title="최신 버전 .vsix 다운로드">⬇ 최신 버전 <span class="v" id="latestVer"></span></a>
-      <a class="sec small navlink" href="/docs/overview.html">📊 구조</a>
-      <a class="sec small navlink" href="/docs/help.html">📖 사용 가이드</a>
-      <button class="sec small toggle" id="themeBtn"><span id="themeIco">☾</span><span id="themeTxt">다크</span></button>
-    </div>
+    <a class="dl-latest" id="latestDl" href="#" style="display:none" title="최신 버전 .vsix 다운로드">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      <span>최신 버전 다운로드</span><span class="v" id="latestVer"></span>
+    </a>
+    <nav class="sp" aria-label="바로가기">
+      <a class="navlink" href="/docs/overview.html" title="구조 한눈에">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 6v12"/></svg>
+        <span class="lbl">구조</span></a>
+      <a class="navlink" href="/docs/help.html" title="사용 가이드">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="lbl">사용 가이드</span></a>
+      <button class="navlink toggle" id="themeBtn" title="테마 전환"><span id="themeIco">☾</span><span class="lbl" id="themeTxt">다크</span></button>
+    </nav>
+      <p class="sub intro">IDC Deploy는 <strong>IDC 서버(SFTP·FTP)를 VSCode에 연결</strong>해 원격 파일을 탐색·미리보기·편집하고, 저장하면 자동으로 업로드하는 무료 오픈소스(MIT) VSCode 확장입니다.</p>
+      <div class="intro-links">
+        <a class="ilink mp" href="https://marketplace.visualstudio.com/items?itemName=lhs-developer.idc-deploy" target="_blank" rel="noopener">
+          <span class="ilink-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></span>
+          <span class="ilink-txt"><b>VS Code Marketplace에서 설치</b><small>확장 탭에서 “IDC Deploy” 검색 · 무료</small></span>
+          <span class="ilink-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="ilink guide" href="/docs/help.html">
+          <span class="ilink-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></span>
+          <span class="ilink-txt"><b>IDC 서버 VSCode 연결 방법</b><small>설정 파일 · 인증 · 업로드 방식 가이드</small></span>
+          <span class="ilink-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="ilink gh" href="https://github.com/lhs-devloper/vscode-idc-deploy" target="_blank" rel="noopener">
+          <span class="ilink-ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg></span>
+          <span class="ilink-txt"><b>GitHub</b><small>소스 코드 · 이슈 · 기여</small></span>
+          <span class="ilink-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
   </header>
 
   <div id="list"></div>
@@ -112,6 +290,58 @@
   })();
 
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+  // ---- 본문 렌더링: "[섹션]" 줄 + "• 항목" 줄 → 아이콘 카드 ----
+  const SVG = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+  const ICONS = {
+    // 플러그(연결)
+    conn: SVG('<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>'),
+    // 폴더 + 연필(탐색·편집)
+    edit: SVG('<path d="M4 20h4l10.5-10.5a2.12 2.12 0 0 0-3-3L5 17v3"/><path d="M13.5 6.5l3 3"/><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2"/>'),
+    // 방패 체크(안전장치)
+    safe: SVG('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'),
+    // 위아래 화살표(전송)
+    xfer: SVG('<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/>'),
+    // 반짝임(기타)
+    etc: SVG('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'),
+    // 기본(점 목록)
+    def: SVG('<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>'),
+  };
+  function secKind(title){
+    if(/연결|인증|접속/.test(title)) return "conn";
+    if(/탐색|편집/.test(title)) return "edit";
+    if(/안전|충돌|보안/.test(title)) return "safe";
+    if(/전송|업로드|다운로드/.test(title)) return "xfer";
+    if(/기타|그 ?외|디자인|UI/.test(title)) return "etc";
+    return "def";
+  }
+  // 설정 키(camelCase)·파일명은 code 스타일로 강조
+  function fmt(s){
+    return esc(s).replace(/\b([a-z]+[A-Z][A-Za-z]*|[\w-]+\.json)\b/g,'<code>$1</code>');
+  }
+  function renderBody(body){
+    const lines = String(body).split(/\r?\n/);
+    if(!lines.some(l=>/^\s*\[.+\]\s*$/.test(l))) return '<p>'+fmt(body)+'</p>';  // 예전 형식은 그대로
+    const secs=[]; let cur=null;
+    for(const raw of lines){
+      const l=raw.trim(); if(!l) continue;
+      const m=l.match(/^\[(.+)\]$/);
+      if(m){ cur={title:m[1],items:[]}; secs.push(cur); continue; }
+      if(!cur){ cur={title:"",items:[]}; secs.push(cur); }
+      cur.items.push(l.replace(/^[•\-*·]\s*/,""));
+    }
+    const html = secs.map(function(s,i){
+      const k=secKind(s.title);
+      const wide = (secs.length%2===1 && i===secs.length-1) ? " wide" : "";  // 홀수면 마지막 카드 가로 전체
+      return '<section class="sec-card sec-c-'+k+wide+'">'
+        + '<div class="sec-head"><span class="sec-ico">'+ICONS[k]+'</span>'
+        +   '<span class="sec-title">'+esc(s.title)+'</span>'
+        +   '<span class="sec-count">'+s.items.length+'</span></div>'
+        + '<ul>'+s.items.map(it=>'<li>'+fmt(it)+'</li>').join("")+'</ul>'
+        + '</section>';
+    }).join("");
+    return '<div class="secs">'+html+'</div>';
+  }
 
   // "1.0.10" > "1.0.9" 처럼 숫자 단위로 비교
   function cmpVer(a,b){
@@ -146,7 +376,7 @@
         +   '<a class="dl" href="/deploy/idc-deploy-'+esc(n.version)+'.vsix" title="이 버전 .vsix 다운로드">⬇ 다운로드</a>'
         + '</div>'
         + '<h3>'+esc(n.title)+'</h3>'
-        + (n.body ? '<p>'+esc(n.body)+'</p>' : '')
+        + (n.body ? renderBody(n.body) : '')
         + (n.image ? '<a class="shotlink" href="'+esc(n.image)+'" target="_blank" rel="noopener"><img class="shot" src="'+esc(n.image)+'" alt="v'+esc(n.version)+' 스크린샷" loading="lazy"></a>' : '')
         + '</div>';
     }).join("");

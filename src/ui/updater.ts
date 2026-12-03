@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 
 interface LatestInfo {
   version: string;
-  /** .vsix 다운로드 URL (사내 파일서버 또는 GitHub Release 자산) */
+  /** .vsix 다운로드 URL (자체 파일서버 또는 GitHub Release 자산) */
   url: string;
   notes?: string;
 }

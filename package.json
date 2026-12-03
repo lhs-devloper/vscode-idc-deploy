@@ -1,10 +1,10 @@
 {
   "name": "idc-deploy",
   "displayName": "IDC Deploy",
-  "description": "사내 IDC 서버(SFTP/FTP) 파일을 받아 수정하고 저장 시 자동 업로드하는 사내용 확장",
-  "version": "1.0.8",
-  "publisher": "company",
-  "private": true,
+  "description": "IDC 서버를 VSCode에 연결 — 원격 서버(SFTP/FTP) 파일을 탐색·미리보기·편집하고 저장 시 자동 업로드. Connect VS Code to remote servers over SFTP/FTP with upload on save.",
+  "version": "1.0.1",
+  "publisher": "lhs-developer",
+  "icon": "media/icon.png",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,9 +13,27 @@
   "bugs": {
     "url": "https://github.com/lhs-devloper/vscode-idc-deploy/issues"
   },
-  "homepage": "https://github.com/lhs-devloper/vscode-idc-deploy#readme",
+  "homepage": "https://vscode.lhs-devloper.com/docs/help.html",
   "engines": {
     "vscode": "^1.85.0"
+  },
+  "keywords": [
+    "sftp",
+    "ftp",
+    "idc",
+    "deploy",
+    "remote",
+    "upload",
+    "upload on save",
+    "sync",
+    "ssh",
+    "server",
+    "원격",
+    "서버 연결"
+  ],
+  "galleryBanner": {
+    "color": "#10203a",
+    "theme": "dark"
   },
   "categories": [
     "Other"
@@ -337,7 +355,7 @@
         "idcDeploy.updateUrl": {
           "type": "string",
           "default": "",
-          "description": "자동 업데이트용 최신 버전 정보(JSON) URL. 예: 사내 파일서버 또는 GitHub Release의 latest.json"
+          "description": "자동 업데이트용 최신 버전 정보(JSON) URL. 예: 자체 파일서버 또는 GitHub Release의 latest.json"
         },
         "idcDeploy.uploadOnSave": {
           "type": "boolean",

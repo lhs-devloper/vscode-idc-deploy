@@ -66,8 +66,8 @@
 </head>
 <body>
 <header>
-  <h1>IDC Deploy 사용법 <span class="ver">v1.0.6</span></h1>
-  <p class="lead">IDC 서버(SFTP·FTP)의 파일을 VSCode에서 미리보고, 받아 편집하고, 저장하면 자동 업로드하는 사내 전용 확장입니다.</p>
+  <h1>IDC Deploy 사용법 <span class="ver">v1.0.1</span></h1>
+  <p class="lead">원격 서버(SFTP·FTP)의 파일을 VSCode에서 미리보고, 받아 편집하고, 저장하면 자동 업로드하는 확장입니다. IDC·호스팅·VPS 등 SFTP/FTP로 접속하는 어떤 서버에서도 쓸 수 있습니다.</p>
 </header>
 
 <nav class="toc">
@@ -84,8 +84,8 @@
 
 <h2 id="start">① 빠른 시작</h2>
 <ol class="steps">
-  <li><b>설정 만들기</b> — <span class="kbd">⇧⌘P</span> → <b>"IDC: 설정 파일 생성"</b>. <code>.vscode/idc-deploy.json</code>이 열립니다.</li>
-  <li><b>서버 선택</b> — 왼쪽 <b>IDC 탭</b> 상단 <b>서버 선택</b>, 또는 하단 상태바 <code>IDC: …</code> 클릭.</li>
+  <li><b>설정 만들기</b> — 명령 팔레트(<span class="kbd">Ctrl+Shift+P</span> / <span class="kbd">⇧⌘P</span>) → <b>"IDC: 설정 파일 생성"</b>. <code>.vscode/idc-deploy.json</code>이 열립니다.</li>
+  <li><b>서버 선택</b> — 왼쪽 활동 바의 <b>IDC 탭</b> 상단 <b>서버 선택</b>, 또는 하단 상태바 <code>IDC: …</code> 클릭.</li>
   <li><b>열기·편집</b> — 트리에서 파일 클릭 → 미리보기 → <b>"로컬로 다운로드"</b> → 수정 → 저장하면 업로드.</li>
 </ol>
 
@@ -99,7 +99,7 @@
       "protocol": "sftp",
       "host": "10.0.1.10",
       "port": 22,
-      "username": "company",
+      "username": "deploy",
       "remotePath": "/var/www/html",
       "uploadMode": "confirm",
       "ignore": ["tmp", "*.bak"],
@@ -116,11 +116,13 @@
   <tr><td><code>remotePath</code></td><td>✔</td><td>원격 루트(워크스페이스 루트에 매핑)</td></tr>
   <tr><td><code>port</code></td><td></td><td>생략 시 SFTP=22, FTP=21</td></tr>
   <tr><td><code>privateKeyPath</code></td><td></td><td>SFTP 키 인증용 개인키 경로</td></tr>
+  <tr><td><code>agent</code></td><td></td><td>SFTP SSH 에이전트 인증. <code>true</code>=플랫폼 기본(<code>SSH_AUTH_SOCK</code>, Windows는 Pageant), <code>"pageant"</code>, 또는 소켓/파이프 경로</td></tr>
   <tr><td><code>secure</code></td><td></td><td>FTP 전용 TLS(FTPS)</td></tr>
   <tr><td><code>uploadMode</code>·<code>ignore</code></td><td></td><td>아래 ③·⑧ 참고 (서버별 지정)</td></tr>
   <tr><td><code>conflictCheck</code>·<code>checkRemoteOnOpen</code>·<code>autoPull</code></td><td></td><td>원격 비교를 <b>서버별</b>로 켜기/끄기 (⑥ 참고)</td></tr>
 </table>
 <p>경로 매핑: 원격 <code>/var/www/html/inc/db.php</code> ↔ 로컬 <code>&lt;워크스페이스&gt;/inc/db.php</code>. 비밀번호는 파일에 넣지 않고 최초 접속 시 입력 → OS 키체인 저장.</p>
+<div class="tip">SFTP 인증 우선순위: <b><code>agent</code>(SSH 에이전트) → <code>privateKeyPath</code>(개인키) → 비밀번호</b>. 저장된 비밀번호를 바꾸려면 <b>"IDC: 비밀번호/키 설정"</b>.</div>
 
 <h2 id="mode">③ 저장 시 업로드 방식 <code>uploadMode</code></h2>
 <table>
@@ -144,14 +146,14 @@
 <ul>
   <li><b>폴더/파일 생성</b> — 폴더 우클릭 또는 트리 상단 <b>새 폴더 / 새 파일</b> 버튼. 하위 경로도 가능(예: <code>assets/img</code>).</li>
   <li><b>삭제</b> — 파일·폴더 우클릭 → <b>"원격에서 삭제"</b>. <b>항상 확인창</b>이 뜨고, 폴더는 하위 전체가 삭제됩니다(되돌릴 수 없음).</li>
-  <li><b>바이너리 업로드</b> — 로컬 탐색기에서 파일/폴더 우클릭 → <b>"IDC: 원격으로 업로드"</b>. 이미지·exe 등 <b>바이너리도 업로드</b> 가능(여러 개·폴더 재귀 지원).</li>
+  <li><b>바이너리 업로드</b> — 로컬 탐색기에서 파일/폴더 우클릭 → <b>"IDC: 원격으로 업로드"</b>. 이미지·exe 등 <b>바이너리도 업로드</b> 가능(여러 개·폴더 재귀 지원). 폴더·다중 파일은 <code>idcDeploy.uploadConcurrency</code>(기본 4)개씩 <b>동시 전송</b>.</li>
 </ul>
 
 <h2 id="safety">⑥ 충돌 방지 · 최신 갱신 · 비교</h2>
 <ul>
   <li><b>덮어쓰기 사고 방지</b> — 업로드 직전 원격을 확인해, 받은 뒤 남이 수정했으면 경고 + <b>비교(diff)</b>.</li>
   <li><b>오래된 로컬 갱신</b> — 파일을 열 때 원격이 더 최신이면 <b>다시 받기</b> 안내(<code>autoPull</code> 켜면 자동).</li>
-  <li><b>직접 비교</b> — <span class="kbd">⇧⌘P</span> → <b>"IDC: 현재 파일 원격과 비교"</b>. <b>왼쪽=로컬, 오른쪽=원격</b>으로 diff.</li>
+  <li><b>직접 비교</b> — 명령 팔레트 → <b>"IDC: 현재 파일 원격과 비교"</b>. <b>왼쪽=로컬, 오른쪽=원격</b>으로 diff.</li>
 </ul>
 <div class="tip warn"><b>끄기</b> — 워크스페이스 전체는 설정 <code>idcDeploy.conflictCheck</code>·<code>idcDeploy.checkRemoteOnOpen</code>으로, <b>서버별</b>로는 <code>idc-deploy.json</code>의 <b>서버 객체 안</b>에 <code>"checkRemoteOnOpen": false</code> 등을 넣어 끕니다. (서버 설정이 우선)</div>
 
@@ -182,12 +184,13 @@
 <table>
   <tr><th>질문</th><th>답</th></tr>
   <tr><td>로컬 파일을 지우면 원격도 지워지나요?</td><td>아니요. 저장 시 업로드만 합니다. 원격 삭제는 "원격에서 삭제"로만.</td></tr>
+  <tr><td>서버가 동시 접속을 제한해요.</td><td>설정 <code>idcDeploy.downloadConcurrency</code>·<code>idcDeploy.uploadConcurrency</code>를 낮추세요(기본 4, 1이면 직렬).</td></tr>
   <tr><td>큰 파일이 안 받아져요.</td><td>전송에는 타임아웃이 없습니다. 데이터가 흐르는 한 계속 진행됩니다.</td></tr>
   <tr><td>비밀번호는 어디 저장되나요?</td><td>OS 키체인(SecretStorage)에 암호화 저장. 설정 파일엔 안 넣습니다.</td></tr>
   <tr><td>미리보기에서 편집이 안 돼요.</td><td>미리보기는 읽기전용. "로컬로 다운로드" 후 편집하세요.</td></tr>
   <tr><td>탐색·재접속이 멈춰요.</td><td>트리 상단 "재접속"을 누르세요. 메타 작업은 20초 후 자동 재시도됩니다.</td></tr>
 </table>
 
-<p style="margin-top:30px; color:var(--muted); font-size:12px;">문제 또는 기능 요청은 담당자에게 알려주세요.</p>
+<p style="margin-top:30px; color:var(--muted); font-size:12px;">IDC Deploy · MIT License · 문제 또는 기능 요청: GitHub Issues — <code>github.com/lhs-devloper/vscode-idc-deploy/issues</code></p>
 </body>
 </html>

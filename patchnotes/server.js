@@ -35,12 +35,39 @@ if (!cols.includes("image")) {
 
 // 버전 이력(단일 소스). 코드가 기준이라 실행할 때마다 날짜·제목·본문을 동기화(upsert)한다.
 const HISTORY = [
-  ["1.0.0", "2026-09-28", "feature", "최초 릴리스", "SFTP/FTP 다중 서버, 사이드탭 트리, 미리보기/다운로드, 저장 시 업로드, ignore, 자동 업데이트 골격."],
-  ["1.0.5", "2026-09-29", "feature", "안전장치·편의 기능", "충돌 방지·최신 갱신·로컬↔원격 비교, 폴더/서버 전체 병렬 다운로드, 원격 생성·삭제, 바이너리 업로드, 활동 로그, 서버별 설정."],
-  ["1.0.6", "2026-09-30", "feature", "제외 항목 선택 (모달)", "실제 서버 디렉터리 트리를 체크박스로 탐색해 다운로드 제외를 고르는 모달 창 추가. 이전 ignore 도우미(우클릭·QuickPick)는 정리."],
-  ["1.0.7", "2026-10-01", "feature", "업로드 병렬 처리", "폴더·다중 파일 업로드를 전용 연결 여러 개로 동시에 전송해 속도 개선. 동시 개수는 idcDeploy.uploadConcurrency 설정으로 조절(기본 4). 단일 저장·충돌 검사 경로는 기존대로 안전하게 직렬 유지."],
-  ["1.0.8", "2026-10-16", "feature", "SSH 에이전트 인증 · 최신 버전 다운로드", "SFTP에 SSH 에이전트(Pageant·ssh-agent) 인증 추가 — 서버별 agent 옵션으로 비밀번호·개인키 없이 접속. 패치노트 상단에 최신 버전 .vsix를 바로 받는 버튼 추가."],
+  ["1.0.1", "2026-12-04", "improve", "마켓플레이스 아이콘 추가", [
+    "[디자인]",
+    "• VS Code Marketplace · 확장 목록에 표시되는 전용 아이콘 추가 (서버 랙 + 업로드 배지)",
+  ].join("\n")],
+  ["1.0.0", "2026-12-04", "feature", "최초 공개 릴리스 (VS Code Marketplace)", [
+    "[연결]",
+    "• SFTP/FTP 다중 서버 등록 · 전환 (서버마다 프로토콜·경로 따로 설정)",
+    "• SSH 에이전트(Pageant·ssh-agent) / 개인키 / 비밀번호 인증",
+    "• 비밀번호는 OS 키체인에 암호화 저장 (설정 파일에 평문 저장 안 함)",
+    "",
+    "[탐색 · 편집]",
+    "• 전용 사이드탭에서 원격 폴더 트리 탐색 (연결 풀로 빠르게)",
+    "• 클릭하면 읽기전용 미리보기, 다운로드해서 편집",
+    "• 저장 시 업로드 방식 선택: 자동 / 확인 후 / 수동",
+    "• 원격 파일·폴더 생성 · 삭제, 경로 복사 · 경로 패널",
+    "",
+    "[안전장치]",
+    "• 업로드 전 덮어쓰기 충돌 감지",
+    "• 파일 열 때 원격 최신 여부 확인 · 자동 갱신(autoPull)",
+    "• 로컬 ↔ 원격 비교(diff)",
+    "",
+    "[전송]",
+    "• 폴더 / 서버 전체 병렬 다운로드 (downloadConcurrency)",
+    "• 폴더 · 다중 파일 병렬 업로드 (uploadConcurrency), 이미지 등 바이너리 지원",
+    "",
+    "[기타]",
+    "• ignore 제외 규칙 + 서버 디렉터리 트리에서 제외 항목 고르는 창",
+    "• 활동 로그",
+    "• latest.json 기반 자동 업데이트",
+  ].join("\n")],
 ];
+// 마켓플레이스 공개 전 내부 버전(1.0.5~1.0.8)은 1.0.0으로 통합됨 → 기존 DB에 남아 있으면 정리
+db.prepare("DELETE FROM notes WHERE version IN ('1.0.5','1.0.6','1.0.7','1.0.8')").run();
 const insertNote = db.prepare(
   "INSERT INTO notes (version, date, type, title, body, created_at) " +
     "SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM notes WHERE version=?)"
@@ -55,10 +82,6 @@ for (const r of HISTORY) {
 // 버전별 스크린샷 백필 (파일이 있는 버전만; 없는 값은 건드리지 않음)
 const imgByVer = {
   "1.0.0": "images/1.0.0.png",
-  "1.0.5": "images/1.0.5.png",
-  "1.0.6": "images/1.0.6.png",
-  "1.0.7": "images/1.0.7.png",
-  "1.0.8": "images/1.0.8.png",
 };
 const upImg = db.prepare("UPDATE notes SET image=? WHERE version=? AND (image IS NULL OR image='')");
 for (const v in imgByVer) {
@@ -100,6 +123,14 @@ const server = http.createServer(async (req, res) => {
       const html = fs.readFileSync(path.join(__dirname, "index.html"));
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(html);
+    }
+
+    // ---- SEO: robots.txt / sitemap.xml (./ 의 정적 파일) ----
+    if ((p === "/robots.txt" || p === "/sitemap.xml") && req.method === "GET") {
+      const file = path.join(__dirname, p.slice(1));
+      const type = p.endsWith(".xml") ? "application/xml; charset=utf-8" : "text/plain; charset=utf-8";
+      res.writeHead(200, { "Content-Type": type, "Cache-Control": "max-age=3600" });
+      return res.end(fs.readFileSync(file));
     }
 
     // ---- 정적: 스크린샷 이미지(./images) ----

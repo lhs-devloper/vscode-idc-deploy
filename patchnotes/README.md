@@ -8,10 +8,10 @@ IDC Deploy의 버전별 변경 이력을 **SQLite DB**에 직접 작성/수정/�
 ```bash
 cd patchnotes
 node server.js
-# → http://localhost:4000
+# → http://localhost:3000
 ```
 
-포트 변경: `PORT=5000 node server.js`
+포트 변경: `PORT=5000 node server.js` (기본 3000 — nginx `vscode.conf`의 `/api/` 프록시와 동일)
 
 ## 구성
 
@@ -33,16 +33,16 @@ node server.js
 
 ```bash
 sqlite3 patchnotes.db "INSERT INTO notes (version,date,type,title,body,created_at) \
-  VALUES ('1.0.7','2026-09-20','feature','제목','내용', datetime('now'));"
+  VALUES ('1.0.2','2026-12-10','fix','제목','내용', datetime('now'));"
 ```
 
 ## 문서 함께 서빙 (연결)
 
 이 서버는 `../docs`도 함께 서빙합니다. 실행 후:
 
-- `http://localhost:4000/` — 패치노트 관리
-- `http://localhost:4000/docs/overview.html` — 구조 한눈에
-- `http://localhost:4000/docs/help.html` — 사용 가이드
+- `http://localhost:3000/` — 패치노트 관리
+- `http://localhost:3000/docs/overview.html` — 구조 한눈에
+- `http://localhost:3000/docs/help.html` — 사용 가이드
 
 세 페이지가 상단/사이드 링크로 서로 연결됩니다.
 
@@ -62,5 +62,7 @@ const db = createClient({ url: process.env.TURSO_URL, authToken: process.env.TUR
 
 ## 참고
 
-- 첫 실행 시 지금까지의 버전 이력(1.0.0 / 1.0.5 / 1.0.6)으로 시드됩니다.
-- 팀 공유가 필요하면 이 서버를 사내 호스트에서 실행하세요.
+- 실행 시 `server.js`의 `HISTORY`(현재 1.0.1 아이콘 추가 · 1.0.0 최초 공개 릴리스)로 시드·동기화됩니다. 마켓플레이스 공개 전 내부 버전(1.0.5~1.0.8)은 1.0.0으로 통합됐으며, 기존 DB에 남아 있으면 실행 시 자동 삭제됩니다.
+- 팀 공유가 필요하면 이 서버를 공용 호스트에서 실행하세요.
+- 본문 작성 형식: `[섹션 제목]` 줄 + `• 항목` 줄. 섹션 제목에 연결·탐색/편집·안전·전송·기타/디자인 같은 단어가 있으면 맞는 아이콘·색 카드로 표시됩니다.
+- 사이트 아이콘(파비콘·로고)은 `images/icon.png` — 확장 아이콘 `media/icon.png`와 같은 파일입니다.

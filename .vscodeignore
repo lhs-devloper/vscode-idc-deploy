@@ -23,3 +23,9 @@ node_modules/typescript/**
 node_modules/esbuild/**
 node_modules/@vscode/vsce/**
 node_modules/@types/**
+
+# 웹/서버 배포용 파일 (확장과 무관)
+index.html
+vscode.conf
+# 아이콘 원본(SVG) — 패키지엔 media/icon.png만 포함
+media/icon-source.svg

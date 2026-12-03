@@ -19,7 +19,7 @@ export class SftpConnection implements RemoteConnection {
       privateKey: this.creds.privateKey,
       // SSH 에이전트(Pageant/ssh-agent) 인증 — 지정 시 비밀번호·개인키 없이 인증
       agent: this.creds.agent,
-      // 사내망 대상: 알고리즘 협상 실패를 줄이기 위해 readyTimeout 여유
+      // 느린 네트워크 대비: 알고리즘 협상 실패를 줄이기 위해 readyTimeout 여유
       readyTimeout: 20000,
       // 연결 풀에서 오래 유지되므로 keepalive로 세션 유지
       keepaliveInterval: 10000,

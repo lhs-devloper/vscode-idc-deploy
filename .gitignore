@@ -21,3 +21,6 @@ project.md
 IMG_5543.jpg
 /images/
 .DS_Store
+
+# 실서버 nginx 설정 (도메인·서버 경로 포함 — 공개 제외)
+vscode.conf
